@@ -13,7 +13,7 @@
 
 </div>
 
-> **Đồ án môn:** Lập trình web · **Giảng viên:** [chưa điền] · **Lớp:** [chưa điền] · **Học kỳ:** [chưa điền]
+
 
 Sản phẩm, giá và đơn hàng là dữ liệu mẫu nạp sẵn để chạy thử. Ảnh sản phẩm lấy từ Pexels và Wikimedia Commons. Một số ảnh chỉ cùng loại, chưa đúng model. Nguồn từng ảnh ghi trong [CREDITS.md](CREDITS.md). Chữ HUTECH STORE trên giao diện được dựng riêng cho đồ án.
 
