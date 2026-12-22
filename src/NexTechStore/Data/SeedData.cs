@@ -28,11 +28,11 @@ public static class SeedData
 
         if (await db.Products.AnyAsync()) return;
 
-        var phone = new Category { Name = "Điện thoại", Slug = "dien-thoai", SortOrder = 1 };
-        var laptop = new Category { Name = "Laptop", Slug = "laptop", SortOrder = 2 };
-        var audio = new Category { Name = "Âm thanh", Slug = "am-thanh", SortOrder = 3 };
-        var accessory = new Category { Name = "Phụ kiện", Slug = "phu-kien", SortOrder = 4 };
-        var watch = new Category { Name = "Đồng hồ thông minh", Slug = "dong-ho-thong-minh", SortOrder = 5 };
+        var phone = new Category { Name = "Điện thoại", Slug = "dien-thoai", SortOrder = 1, ImageUrl = "/images/categories/cat-dien-thoai.jpg" };
+        var laptop = new Category { Name = "Laptop", Slug = "laptop", SortOrder = 2, ImageUrl = "/images/categories/cat-laptop.jpg" };
+        var audio = new Category { Name = "Âm thanh", Slug = "am-thanh", SortOrder = 3, ImageUrl = "/images/categories/cat-am-thanh.jpg" };
+        var accessory = new Category { Name = "Phụ kiện", Slug = "phu-kien", SortOrder = 4, ImageUrl = "/images/categories/cat-phu-kien.jpg" };
+        var watch = new Category { Name = "Đồng hồ thông minh", Slug = "dong-ho-thong-minh", SortOrder = 5, ImageUrl = "/images/categories/cat-dong-ho.jpg" };
         db.Categories.AddRange(phone, laptop, audio, accessory, watch);
         await db.SaveChangesAsync();
         var android = new Category { Name = "Điện thoại Android", Slug = "dien-thoai-android", ParentId = phone.Id, SortOrder = 1 };
@@ -59,7 +59,7 @@ public static class SeedData
                 Sku = sku, Name = name, Slug = slug, CategoryId = cat.Id, BrandId = brand.Id,
                 Price = price, SalePrice = sale, Stock = stock, IsFeatured = featured, IsNew = isNew,
                 ShortDescription = desc, Description = desc + " Sản phẩm mẫu trong đồ án, thông tin chỉ dùng để demo giao diện và chức năng.",
-                ImageUrl = $"/images/products/{slug}.svg", CreatedAt = now.AddDays(-daysAgo)
+                ImageUrl = $"/images/products/{slug}.jpg", CreatedAt = now.AddDays(-daysAgo)
             };
 
         var products = new List<Product>
@@ -97,23 +97,23 @@ public static class SeedData
         await db.SaveChangesAsync();
 
         db.Banners.AddRange(
-            new Banner { Title = "Tuần lễ công nghệ", Subtitle = "Giảm tới 20% điện thoại và phụ kiện chọn lọc (dữ liệu demo)", ImageUrl = "/images/banners/banner-1.svg", LinkUrl = "/san-pham", SortOrder = 1 },
-            new Banner { Title = "Âm thanh đỉnh cao", Subtitle = "Tai nghe chống ồn từ Sony, Apple, JBL", ImageUrl = "/images/banners/banner-2.svg", LinkUrl = "/san-pham?categoryId=" + audio.Id, SortOrder = 2 },
-            new Banner { Title = "Laptop cho học tập và làm việc", Subtitle = "Mẫu mã cho học tập và làm việc, dữ liệu demo", ImageUrl = "/images/banners/banner-3.svg", LinkUrl = "/san-pham?categoryId=" + laptop.Id, SortOrder = 3 });
+            new Banner { Title = "Tuần lễ công nghệ", Subtitle = "Giảm tới 20% điện thoại và phụ kiện chọn lọc (dữ liệu demo)", ImageUrl = "/images/banners/banner-1.jpg", LinkUrl = "/san-pham", SortOrder = 1 },
+            new Banner { Title = "Âm thanh đỉnh cao", Subtitle = "Tai nghe chống ồn từ Sony, Apple, JBL", ImageUrl = "/images/banners/banner-2.jpg", LinkUrl = "/san-pham?categoryId=" + audio.Id, SortOrder = 2 },
+            new Banner { Title = "Laptop cho học tập và làm việc", Subtitle = "Mẫu mã cho học tập và làm việc, dữ liệu demo", ImageUrl = "/images/banners/banner-3.jpg", LinkUrl = "/san-pham?categoryId=" + laptop.Id, SortOrder = 3 });
 
         db.Articles.AddRange(
-            new Article { Title = "Cách chọn tai nghe chống ồn phù hợp nhu cầu", Slug = "chon-tai-nghe-chong-on", Summary = "Ba tiêu chí quan trọng nhất khi chọn tai nghe chống ồn: độ kín, pin và cảm giác đeo.", Content = "Khi chọn tai nghe chống ồn, trước hết hãy xác định môi trường sử dụng chính. Văn phòng mở cần chống tiếng nói chuyện, đi máy bay cần chống tiếng ồn trầm đều. Tiếp theo là thời lượng pin thực tế và tốc độ sạc nhanh. Cuối cùng, cảm giác đeo quyết định bạn có dùng lâu được hay không, nên hãy đeo thử ít nhất mười phút nếu có điều kiện.", ImageUrl = "/images/articles/article-1.svg", CreatedAt = now.AddDays(-6) },
-            new Article { Title = "Laptop văn phòng cần cấu hình tối thiểu nào năm nay", Slug = "cau-hinh-laptop-van-phong", Summary = "RAM 16GB và ổ SSD 512GB đang là mức tối thiểu dễ chịu cho công việc văn phòng.", Content = "Với công việc văn phòng gồm trình duyệt nhiều thẻ, bộ ứng dụng văn phòng và họp trực tuyến, RAM 16GB giúp máy không giật khi chuyển ứng dụng. Ổ SSD 512GB đủ cho hệ điều hành, ứng dụng và tài liệu vài năm. Màn hình nên từ Full HD và độ sáng tối thiểu 300 nit để làm việc gần cửa sổ.", ImageUrl = "/images/articles/article-2.svg", CreatedAt = now.AddDays(-12) },
-            new Article { Title = "Sạc nhanh GaN là gì và vì sao củ sạc ngày càng nhỏ", Slug = "sac-nhanh-gan-la-gi", Summary = "Vật liệu GaN giúp củ sạc nhỏ hơn, mát hơn và sạc được nhiều thiết bị cùng lúc.", Content = "GaN là vật liệu bán dẫn gallium nitride, chịu nhiệt và chuyển mạch nhanh hơn silicon truyền thống. Nhờ đó củ sạc 65W ngày nay nhỏ bằng củ sạc 20W vài năm trước, đồng thời sạc được cả laptop lẫn điện thoại. Khi mua, hãy kiểm tra chuẩn sạc nhanh mà thiết bị của bạn hỗ trợ.", ImageUrl = "/images/articles/article-3.svg", CreatedAt = now.AddDays(-3) },
-            new Article { Title = "Năm thói quen giúp pin điện thoại bền hơn", Slug = "thoi-quen-giu-pin-dien-thoai", Summary = "Giữ pin trong khoảng 20 đến 80 phần trăm và tránh nhiệt độ cao là hai thói quen quan trọng nhất.", Content = "Pin lithium bền nhất khi tránh sạc đầy và xả cạn thường xuyên. Hãy bật giới hạn sạc nếu máy hỗ trợ, tháo ốp dày khi sạc nhanh và không để máy trong xe nóng. Cập nhật hệ điều hành cũng giúp tối ưu mức tiêu thụ pin nền.", ImageUrl = "/images/articles/article-4.svg", CreatedAt = now.AddDays(-18) });
+            new Article { Title = "Cách chọn tai nghe chống ồn phù hợp nhu cầu", Slug = "chon-tai-nghe-chong-on", Summary = "Ba tiêu chí quan trọng nhất khi chọn tai nghe chống ồn: độ kín, pin và cảm giác đeo.", Content = "Khi chọn tai nghe chống ồn, trước hết hãy xác định môi trường sử dụng chính. Văn phòng mở cần chống tiếng nói chuyện, đi máy bay cần chống tiếng ồn trầm đều. Tiếp theo là thời lượng pin thực tế và tốc độ sạc nhanh. Cuối cùng, cảm giác đeo quyết định bạn có dùng lâu được hay không, nên hãy đeo thử ít nhất mười phút nếu có điều kiện.", ImageUrl = "/images/articles/article-1.jpg", CreatedAt = now.AddDays(-6) },
+            new Article { Title = "Laptop văn phòng cần cấu hình tối thiểu nào năm nay", Slug = "cau-hinh-laptop-van-phong", Summary = "RAM 16GB và ổ SSD 512GB đang là mức tối thiểu dễ chịu cho công việc văn phòng.", Content = "Với công việc văn phòng gồm trình duyệt nhiều thẻ, bộ ứng dụng văn phòng và họp trực tuyến, RAM 16GB giúp máy không giật khi chuyển ứng dụng. Ổ SSD 512GB đủ cho hệ điều hành, ứng dụng và tài liệu vài năm. Màn hình nên từ Full HD và độ sáng tối thiểu 300 nit để làm việc gần cửa sổ.", ImageUrl = "/images/articles/article-2.jpg", CreatedAt = now.AddDays(-12) },
+            new Article { Title = "Sạc nhanh GaN là gì và vì sao củ sạc ngày càng nhỏ", Slug = "sac-nhanh-gan-la-gi", Summary = "Vật liệu GaN giúp củ sạc nhỏ hơn, mát hơn và sạc được nhiều thiết bị cùng lúc.", Content = "GaN là vật liệu bán dẫn gallium nitride, chịu nhiệt và chuyển mạch nhanh hơn silicon truyền thống. Nhờ đó củ sạc 65W ngày nay nhỏ bằng củ sạc 20W vài năm trước, đồng thời sạc được cả laptop lẫn điện thoại. Khi mua, hãy kiểm tra chuẩn sạc nhanh mà thiết bị của bạn hỗ trợ.", ImageUrl = "/images/articles/article-3.jpg", CreatedAt = now.AddDays(-3) },
+            new Article { Title = "Năm thói quen giúp pin điện thoại bền hơn", Slug = "thoi-quen-giu-pin-dien-thoai", Summary = "Giữ pin trong khoảng 20 đến 80 phần trăm và tránh nhiệt độ cao là hai thói quen quan trọng nhất.", Content = "Pin lithium bền nhất khi tránh sạc đầy và xả cạn thường xuyên. Hãy bật giới hạn sạc nếu máy hỗ trợ, tháo ốp dày khi sạc nhanh và không để máy trong xe nóng. Cập nhật hệ điều hành cũng giúp tối ưu mức tiêu thụ pin nền.", ImageUrl = "/images/articles/article-4.jpg", CreatedAt = now.AddDays(-18) });
 
         db.Vouchers.AddRange(
             new Voucher { Code = "WELCOME10", DiscountType = DiscountType.Percent, Value = 10, MinOrderAmount = 500_000, MaxDiscountAmount = 300_000, StartAt = now.AddDays(-7), EndAt = now.AddMonths(2), UsageLimit = 200 },
             new Voucher { Code = "TECH200K", DiscountType = DiscountType.Amount, Value = 200_000, MinOrderAmount = 3_000_000, StartAt = now.AddDays(-7), EndAt = now.AddMonths(1), UsageLimit = 100 },
             new Voucher { Code = "FREESHIP50", DiscountType = DiscountType.Amount, Value = 50_000, MinOrderAmount = 300_000, StartAt = now.AddDays(-7), EndAt = now.AddMonths(3), UsageLimit = 500 });
 
-        var combo1 = new Combo { Name = "Combo Galaxy A55 bảo vệ toàn diện", Slug = "combo-galaxy-a55", Description = "Điện thoại Galaxy A55 kèm ốp lưng chống sốc và sạc nhanh 65W.", Price = 9_990_000, ImageUrl = "/images/products/galaxy-a55-5g.svg" };
-        var combo2 = new Combo { Name = "Combo làm việc di động", Slug = "combo-lam-viec-di-dong", Description = "Laptop Vivobook kèm chuột không dây và pin dự phòng.", Price = 14_990_000, ImageUrl = "/images/products/asus-vivobook-15.svg" };
+        var combo1 = new Combo { Name = "Combo Galaxy A55 bảo vệ toàn diện", Slug = "combo-galaxy-a55", Description = "Điện thoại Galaxy A55 kèm ốp lưng chống sốc và sạc nhanh 65W.", Price = 9_990_000, ImageUrl = "/images/combos/combo-galaxy-a55.jpg" };
+        var combo2 = new Combo { Name = "Combo làm việc di động", Slug = "combo-lam-viec-di-dong", Description = "Laptop Vivobook kèm chuột không dây và pin dự phòng.", Price = 14_990_000, ImageUrl = "/images/combos/combo-lam-viec-di-dong.jpg" };
         db.Combos.AddRange(combo1, combo2);
         await db.SaveChangesAsync();
         db.ComboItems.AddRange(

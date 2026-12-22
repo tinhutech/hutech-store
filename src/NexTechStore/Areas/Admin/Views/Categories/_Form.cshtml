@@ -2,7 +2,15 @@
 <div class="panel">
     <div asp-validation-summary="ModelOnly" class="mb-2"></div>
     <input type="hidden" asp-for="Id" />
-    <div class="mb-3"><label class="form-label">Tên danh mục</label><input asp-for="Name" type="text" class="form-control"  /><span asp-validation-for="Name"></span></div><div class="mb-3"><label class="form-label">Đường dẫn rút gọn (slug)</label><input asp-for="Slug" type="text" class="form-control"  /><span asp-validation-for="Slug"></span></div><div class="mb-3"><label class="form-label">Danh mục cha</label><select asp-for="ParentId" asp-items="@ViewBag.Parents" class="form-select"><option value="">Không có (danh mục gốc)</option></select></div><div class="mb-3"><label class="form-label">Thứ tự hiển thị</label><input asp-for="SortOrder" type="number" class="form-control"  /><span asp-validation-for="SortOrder"></span></div><div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Đang hiển thị</label></div>
+    <div class="mb-3"><label class="form-label">Tên danh mục</label><input asp-for="Name" type="text" class="form-control"  /><span asp-validation-for="Name"></span></div><div class="mb-3"><label class="form-label">Đường dẫn rút gọn (slug)</label><input asp-for="Slug" type="text" class="form-control"  /><span asp-validation-for="Slug"></span></div><div class="mb-3"><label class="form-label">Danh mục cha</label><select asp-for="ParentId" asp-items="@ViewBag.Parents" class="form-select"><option value="">Không có (danh mục gốc)</option></select></div><div class="mb-3"><label class="form-label">Thứ tự hiển thị</label><input asp-for="SortOrder" type="number" class="form-control"  /><span asp-validation-for="SortOrder"></span></div><div class="mb-3"><label class="form-label">Đường dẫn ảnh danh mục (để trống nếu không có ảnh)</label><input asp-for="ImageUrl" type="text" class="form-control" /><span asp-validation-for="ImageUrl"></span></div>
+    <div class="mb-3">
+        <label class="form-label">Hoặc tải ảnh từ máy lên</label>
+        <input type="file" name="imageFile" class="form-control image-upload-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-preview="imagePreview" />
+        <div class="form-text">Chỉ nhận ảnh JPG, PNG hoặc WebP, dung lượng tối đa 3 MB. Nếu chọn file, ảnh tải lên sẽ thay đường dẫn ảnh ở trên. Ảnh danh mục hiển thị ở thẻ danh mục trang chủ.</div>
+        <span class="text-danger">@Html.ValidationMessage("imageFile")</span>
+        <div class="mt-2"><img id="imagePreview" src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/products/placeholder.svg" : Model.ImageUrl)" alt="Xem trước ảnh danh mục" width="320" height="240" style="max-width:320px;max-height:240px;object-fit:cover;border-radius:8px" /></div>
+    </div>
+    <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Đang hiển thị</label></div>
     <button class="btn btn-accent" type="submit">Lưu dữ liệu</button>
     <a class="btn btn-outline-secondary" href="/Admin/Categories">Quay lại danh sách</a>
 </div>

@@ -9,6 +9,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - Hutech Store</title>
     <meta name="description" content="Hutech Store - cửa hàng công nghệ hư cấu trong đồ án Lập trình web ASP.NET Core MVC. Sản phẩm và giá là dữ liệu mẫu phục vụ học tập." />
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="~/favicon.png" sizes="64x64" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hutech Store" />
+    <meta property="og:title" content="@ViewData["Title"] - Hutech Store" />
+    <meta property="og:description" content="Cửa hàng công nghệ hư cấu trong đồ án Lập trình web. Điện thoại, laptop, âm thanh và phụ kiện; sản phẩm và giá là dữ liệu mẫu phục vụ học tập." />
+    <meta property="og:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}/images/site/og-image.jpg")" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hutech Store - cửa hàng công nghệ hư cấu, dữ liệu mẫu phục vụ học tập" />
     <link rel="stylesheet" href="~/lib/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>

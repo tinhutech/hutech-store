@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<rect width="800" height="600" fill="#F2F4F8"/>
-<rect x="0" y="0" width="800" height="10" fill="#0A2969"/>
-<rect x="56" y="64" width="56" height="7" fill="#D71920"/>
-<text x="56" y="268" font-family="Arial,Helvetica,sans-serif" font-size="150" font-weight="700" fill="#0A2969">AV</text>
-<text x="58" y="360" font-family="Arial,Helvetica,sans-serif" font-size="38" font-weight="700" fill="#17233B">Asus Vivobook 15</text>
-<rect x="58" y="404" width="684" height="2" fill="#D5DCE8"/>
-<text x="58" y="528" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#5B6B84">HUTECH STORE · ẢNH MINH HỌA DEMO</text>
-</svg>

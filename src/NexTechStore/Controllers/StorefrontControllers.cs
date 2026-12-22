@@ -28,6 +28,16 @@ public class HomeController : Controller
             Combos = await _db.Combos.Include(c => c.Items).ThenInclude(i => i.Product).Where(c => c.IsActive).ToListAsync(),
             Articles = await _db.Articles.Where(a => a.IsActive).OrderByDescending(a => a.CreatedAt).Take(4).ToListAsync()
         };
+        // Đếm sản phẩm cho thẻ danh mục: sản phẩm thuộc danh mục con tính vào danh mục gốc.
+        var childToRoot = await _db.Categories.Where(c => c.ParentId != null)
+            .ToDictionaryAsync(c => c.Id, c => c.ParentId!.Value);
+        var countsByCategory = await _db.Products.Where(p => p.IsActive)
+            .GroupBy(p => p.CategoryId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync();
+        foreach (var row in countsByCategory)
+        {
+            var rootId = childToRoot.TryGetValue(row.Key, out var parentId) ? parentId : row.Key;
+            vm.CategoryCounts[rootId] = vm.CategoryCounts.GetValueOrDefault(rootId) + row.Count;
+        }
         return View(vm);
     }
 

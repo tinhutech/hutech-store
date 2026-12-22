@@ -7,6 +7,8 @@ public class HomeViewModel
 {
     public List<Banner> Banners { get; set; } = new();
     public List<Category> Categories { get; set; } = new();
+    // Số sản phẩm đang kinh doanh của từng danh mục gốc (gồm danh mục con), khóa là Id danh mục gốc.
+    public Dictionary<int, int> CategoryCounts { get; set; } = new();
     public List<Brand> Brands { get; set; } = new();
     public List<Product> Featured { get; set; } = new();
     public List<Product> Newest { get; set; } = new();

@@ -62,7 +62,7 @@
                 var $box = $("#searchSuggest");
                 if (!items.length) { $box.addClass("d-none").empty(); return; }
                 $box.html(items.map(function (p) {
-                    return '<a class="suggest-item" href="/san-pham/' + encodeURIComponent(p.slug) + '"><img src="' + esc(p.imageUrl) + '" alt="" />' +
+                    return '<a class="suggest-item" href="/san-pham/' + encodeURIComponent(p.slug) + '"><img src="' + esc(p.imageUrl) + '" alt="Ảnh minh họa sản phẩm ' + esc(p.name) + '" width="52" height="39" loading="lazy" />' +
                         '<span class="flex-grow-1">' + esc(p.name) + '</span><strong>' + money(p.price) + "</strong></a>";
                 }).join("")).removeClass("d-none");
             });
@@ -89,7 +89,7 @@
                     ? '<span class="discount-badge">-' + Math.round((1 - p.salePrice / p.price) * 100) + "%</span>" : "";
                 var oldPrice = p.salePrice && p.salePrice < p.price ? "<del>" + money(p.price) + "</del>" : "";
                 return '<div class="col-6 col-md-4 col-xl-3"><article class="product-card h-100">' +
-                    '<a href="/san-pham/' + encodeURIComponent(p.slug) + '" class="product-thumb"><img src="' + esc(p.imageUrl) + '" alt="" loading="lazy" />' + discount + "</a>" +
+                    '<a href="/san-pham/' + encodeURIComponent(p.slug) + '" class="product-thumb"><img src="' + esc(p.imageUrl) + '" alt="Ảnh minh họa sản phẩm ' + esc(p.name) + '" width="1000" height="750" loading="lazy" />' + discount + "</a>" +
                     '<div class="product-body"><div class="product-brand">' + esc(p.brand) + "</div>" +
                     '<h3><a href="/san-pham/' + encodeURIComponent(p.slug) + '">' + esc(p.name) + "</a></h3>" +
                     '<div class="price-row"><strong>' + money(p.effectivePrice) + "</strong>" + oldPrice + "</div>" +

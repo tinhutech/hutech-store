@@ -16,6 +16,7 @@ public class Category
     public int Id { get; set; }
     [Required, StringLength(100)] public string Name { get; set; } = "";
     [Required, StringLength(120)] public string Slug { get; set; } = "";
+    [StringLength(300)] public string ImageUrl { get; set; } = "";
     public int? ParentId { get; set; }
     public Category? Parent { get; set; }
     public List<Category> Children { get; set; } = new();

@@ -8,7 +8,7 @@
         <input type="file" name="imageFile" class="form-control image-upload-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-preview="imagePreview" />
         <div class="form-text">Chỉ nhận ảnh JPG, PNG hoặc WebP, dung lượng tối đa 3 MB. Nếu chọn file, ảnh tải lên sẽ thay đường dẫn ảnh ở trên.</div>
         <span class="text-danger">@Html.ValidationMessage("imageFile")</span>
-        <div class="mt-2"><img id="imagePreview" src="@Model.ImageUrl" alt="Xem trước ảnh" style="max-width:320px;max-height:200px;object-fit:contain;border-radius:8px" /></div>
+        <div class="mt-2"><img id="imagePreview" src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/products/placeholder.svg" : Model.ImageUrl)" alt="Xem trước ảnh" width="320" height="200" loading="lazy" style="max-width:320px;max-height:200px;object-fit:cover;border-radius:8px" /></div>
     </div><input type="hidden" asp-for="CreatedAt" /><div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Đang hiển thị</label></div>
     <button class="btn btn-accent" type="submit">Lưu dữ liệu</button>
     <a class="btn btn-outline-secondary" href="/Admin/Articles">Quay lại danh sách</a>

@@ -6,11 +6,11 @@
 </div>
 <div class="panel table-responsive">
     <table class="table align-middle">
-        <thead><tr><th>Tên</th><th>Đường dẫn</th><th>Danh mục cha</th><th>Thứ tự</th><th>Hiển thị</th><th></th></tr></thead>
+        <thead><tr><th>Ảnh</th><th>Tên</th><th>Đường dẫn</th><th>Danh mục cha</th><th>Thứ tự</th><th>Hiển thị</th><th></th></tr></thead>
         <tbody>
         @foreach (var item in Model)
         {
-            <tr><td>@item.Name</td><td>@item.Slug</td><td>@(item.Parent?.Name ?? "—")</td><td>@item.SortOrder</td><td>@(item.IsActive ? "Có" : "Không")</td>
+            <tr><td>@if (!string.IsNullOrWhiteSpace(item.ImageUrl)) { <img src="@item.ImageUrl" width="64" height="48" style="object-fit:cover;border-radius:6px" alt="Ảnh minh họa danh mục @item.Name" loading="lazy" /> } else { <span class="text-muted small">Chưa có ảnh</span> }</td><td>@item.Name</td><td>@item.Slug</td><td>@(item.Parent?.Name ?? "—")</td><td>@item.SortOrder</td><td>@(item.IsActive ? "Có" : "Không")</td>
                 <td class="text-nowrap">
                     <a class="btn btn-outline-primary btn-sm" href="/Admin/Categories/Edit/@item.Id">Sửa</a>
                     @if (User.IsInRole("Admin"))

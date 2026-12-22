@@ -11,7 +11,7 @@
         <tbody>
         @foreach (var item in Model)
         {
-            <tr><td><img src="@item.ImageUrl" width="64" height="48" style="object-fit:cover;border-radius:6px" alt="" /></td><td><strong>@item.Name</strong><br /><span class="text-muted small">@item.Sku</span></td><td>@item.Category?.Name</td><td>@item.Brand?.Name</td><td>@item.EffectivePrice.ToString("N0")đ</td><td>@item.Stock</td><td class="small">@(item.GiftProduct?.Name ?? "—")</td><td>@(item.IsActive ? "Có" : "Không")</td>
+            <tr><td><img src="@item.ImageUrl" width="64" height="48" style="object-fit:cover;border-radius:6px" alt="Ảnh minh họa sản phẩm @item.Name" loading="lazy" /></td><td><strong>@item.Name</strong><br /><span class="text-muted small">@item.Sku</span></td><td>@item.Category?.Name</td><td>@item.Brand?.Name</td><td>@item.EffectivePrice.ToString("N0")đ</td><td>@item.Stock</td><td class="small">@(item.GiftProduct?.Name ?? "—")</td><td>@(item.IsActive ? "Có" : "Không")</td>
                 <td class="text-nowrap">
                     <a class="btn btn-outline-primary btn-sm" href="/Admin/Products/Edit/@item.Id">Sửa</a>
                     @if (User.IsInRole("Admin"))

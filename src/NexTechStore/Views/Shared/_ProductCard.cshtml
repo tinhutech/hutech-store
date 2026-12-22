@@ -2,7 +2,7 @@
 <div class="col-6 col-md-4 col-xl-3">
     <article class="product-card h-100">
         <a href="/san-pham/@Model.Slug" class="product-thumb">
-            <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+            <img src="@Model.ImageUrl" alt="Ảnh minh họa sản phẩm @Model.Name" width="1000" height="750" loading="lazy" />
             @if (Model.DiscountPercent > 0) { <span class="discount-badge">-@Model.DiscountPercent%</span> }
             @if (Model.IsNew) { <span class="new-badge">Mới</span> }
         </a>

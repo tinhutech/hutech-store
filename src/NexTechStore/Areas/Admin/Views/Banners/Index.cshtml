@@ -10,7 +10,7 @@
         <tbody>
         @foreach (var item in Model)
         {
-            <tr><td><img src="@item.ImageUrl" width="110" height="44" style="object-fit:cover;border-radius:6px" alt="" /></td><td>@item.Title</td><td>@item.Subtitle</td><td>@item.SortOrder</td><td>@(item.IsActive ? "Có" : "Không")</td>
+            <tr><td><img src="@item.ImageUrl" width="110" height="44" style="object-fit:cover;border-radius:6px" alt="Ảnh minh họa banner @item.Title" loading="lazy" /></td><td>@item.Title</td><td>@item.Subtitle</td><td>@item.SortOrder</td><td>@(item.IsActive ? "Có" : "Không")</td>
                 <td class="text-nowrap">
                     <a class="btn btn-outline-primary btn-sm" href="/Admin/Banners/Edit/@item.Id">Sửa</a>
                     @if (User.IsInRole("Admin"))

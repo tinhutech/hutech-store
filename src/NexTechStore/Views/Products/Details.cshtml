@@ -15,9 +15,9 @@
 <div class="row g-4">
     <div class="col-lg-6">
         <div class="panel p-0 overflow-hidden">
-            <img src="@Model.ImageUrl" alt="@Model.Name" class="w-100" />
+            <img src="@Model.ImageUrl" alt="Ảnh minh họa sản phẩm @Model.Name" class="detail-img" width="1000" height="750" loading="lazy" />
         </div>
-        <p class="small text-muted mt-2">Ảnh minh họa dữ liệu demo, không phải ảnh sản phẩm thật.</p>
+        <p class="small text-muted mt-2">Ảnh minh họa cùng loại từ nguồn mở, không nhất thiết đúng model; sản phẩm và giá là dữ liệu mẫu.</p>
     </div>
     <div class="col-lg-6">
         <div class="product-brand">@Model.Brand?.Name · Mã @Model.Sku</div>

@@ -15,7 +15,7 @@
                         <a class="btn btn-accent btn-lg" href="@banner.LinkUrl">Mua sắm ngay</a>
                     </div>
                     <div class="hero-media">
-                        <img src="@banner.ImageUrl" alt="@banner.Title" />
+                        <img src="@banner.ImageUrl" alt="Ảnh minh họa banner @banner.Title" width="1600" height="700" @(i == 0 ? "fetchpriority=\"high\"" : "loading=\"lazy\"") />
                     </div>
                 </div>
             </div>
@@ -32,7 +32,17 @@
     {
         catIndex++;
         <div class="col-6 col-md-4 col-lg">
-            <a class="category-chip" href="/san-pham?categoryId=@cat.Id"><span class="chip-no">@catIndex.ToString("00")</span><span>@cat.Name</span></a>
+            <a class="category-card" href="/san-pham?categoryId=@cat.Id">
+                <span class="category-media">
+                    <img src="@(string.IsNullOrWhiteSpace(cat.ImageUrl) ? "/images/products/placeholder.svg" : cat.ImageUrl)"
+                         alt="Ảnh minh họa danh mục @cat.Name" width="800" height="600" loading="lazy" />
+                </span>
+                <span class="category-body">
+                    <span class="chip-no">@catIndex.ToString("00")</span>
+                    <span class="category-name">@cat.Name</span>
+                    <span class="category-count">@Model.CategoryCounts.GetValueOrDefault(cat.Id) sản phẩm</span>
+                </span>
+            </a>
         </div>
     }
 </div>
@@ -60,7 +70,7 @@
         {
             <div class="col-md-6">
                 <article class="combo-card">
-                    <img src="@combo.ImageUrl" alt="@combo.Name" loading="lazy" />
+                    <img src="@combo.ImageUrl" alt="Ảnh minh họa @combo.Name" width="1000" height="750" loading="lazy" />
                     <div class="p-3">
                         <h3 class="h5">@combo.Name</h3>
                         <p class="text-muted">@combo.Description</p>
@@ -103,7 +113,7 @@
     {
         <div class="col-md-6 col-xl-3">
             <article class="article-card">
-                <a href="/bai-viet/@article.Slug"><img src="@article.ImageUrl" alt="@article.Title" loading="lazy" /></a>
+                <a href="/bai-viet/@article.Slug"><img src="@article.ImageUrl" alt="Ảnh minh họa bài viết @article.Title" width="1000" height="625" loading="lazy" /></a>
                 <div class="p-3">
                     <h3 class="h6"><a href="/bai-viet/@article.Slug">@article.Title</a></h3>
                     <p class="small text-muted">@article.Summary</p>

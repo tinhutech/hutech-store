@@ -137,6 +137,9 @@ public abstract class ImageCrudController<T> : CrudController<T> where T : class
     private readonly IImageUploadService _images;
     protected ImageCrudController(AppDbContext db, IImageUploadService images) : base(db) => _images = images;
     protected abstract string ImageGroup { get; }
+    // Ảnh dùng khi form để trống đường dẫn và không tải file. Danh mục ghi đè thành
+    // chuỗi rỗng vì danh mục con không bắt buộc có ảnh; các nhóm khác dùng ảnh chờ.
+    protected virtual string EmptyImageUrl => "/images/products/placeholder.svg";
     protected abstract string GetImageUrl(T entity);
     protected abstract void SetImageUrl(T entity, string imageUrl);
 
@@ -157,7 +160,7 @@ public abstract class ImageCrudController<T> : CrudController<T> where T : class
             else { uploadedPath = path; SetImageUrl(entity, path!); }
         }
         if (string.IsNullOrWhiteSpace(GetImageUrl(entity)))
-            SetImageUrl(entity, "/images/products/placeholder.svg");
+            SetImageUrl(entity, EmptyImageUrl);
         if (!ModelState.IsValid) { _images.DeleteIfUploaded(uploadedPath); await PrepareAsync(); return View(entity); }
         Set.Add(entity);
         try { await Db.SaveChangesAsync(); }
@@ -184,7 +187,7 @@ public abstract class ImageCrudController<T> : CrudController<T> where T : class
         }
         if (string.IsNullOrWhiteSpace(GetImageUrl(entity)))
             SetImageUrl(entity, string.IsNullOrWhiteSpace(oldImageUrl)
-                ? "/images/products/placeholder.svg" : oldImageUrl);
+                ? EmptyImageUrl : oldImageUrl);
         if (!ModelState.IsValid) { _images.DeleteIfUploaded(uploadedPath); await PrepareAsync(); return View(entity); }
         Db.Update(entity);
         try { await Db.SaveChangesAsync(); }
@@ -198,9 +201,15 @@ public abstract class ImageCrudController<T> : CrudController<T> where T : class
     }
 }
 
-public class CategoriesController : CrudController<Category>
+public class CategoriesController : ImageCrudController<Category>
 {
-    public CategoriesController(AppDbContext db) : base(db) { }
+    private readonly IImageUploadService _categoryImages;
+    public CategoriesController(AppDbContext db, IImageUploadService images) : base(db, images)
+        => _categoryImages = images;
+    protected override string ImageGroup => "categories";
+    protected override string EmptyImageUrl => "";
+    protected override string GetImageUrl(Category e) => e.ImageUrl;
+    protected override void SetImageUrl(Category e, string imageUrl) => e.ImageUrl = imageUrl;
     protected override DbSet<Category> Set => Db.Categories;
     protected override IQueryable<Category> Query() => Db.Categories.Include(c => c.Parent).OrderBy(c => c.SortOrder);
     protected override int GetId(Category e) => e.Id;
@@ -231,17 +240,17 @@ public class CategoriesController : CrudController<Category>
         return ModelState.IsValid;
     }
 
-    public override async Task<IActionResult> Create(Category entity)
+    public override async Task<IActionResult> Create(Category entity, IFormFile? imageFile)
     {
         if (!await ValidateAsync(entity)) { await PrepareAsync(); return View(entity); }
-        return await base.Create(entity);
+        return await base.Create(entity, imageFile);
     }
 
-    public override async Task<IActionResult> Edit(int id, Category entity)
+    public override async Task<IActionResult> Edit(int id, Category entity, IFormFile? imageFile)
     {
         if (entity.Id != id) return BadRequest();
         if (!await ValidateAsync(entity)) { await PrepareAsync(); return View(entity); }
-        return await base.Edit(id, entity);
+        return await base.Edit(id, entity, imageFile);
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
@@ -258,6 +267,7 @@ public class CategoriesController : CrudController<Category>
         }
         Db.Categories.Remove(category);
         await Db.SaveChangesAsync();
+        _categoryImages.DeleteIfUploaded(category.ImageUrl);
         TempData["Success"] = "Đã xóa danh mục.";
         return RedirectToAction(nameof(Index), new { area = "Admin" });
     }
