@@ -1,0 +1,130 @@
+@{
+    var cartCount = Context.Session.GetString("NexTechCart") is { } json
+        ? System.Text.Json.JsonSerializer.Deserialize<List<CartItem>>(json)?.Sum(i => i.Quantity) ?? 0 : 0;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - NexTech Store</title>
+    <meta name="description" content="NexTech Store - website bán thiết bị điện tử và phụ kiện công nghệ, đồ án Lập trình web ASP.NET Core MVC." />
+    <link rel="stylesheet" href="~/lib/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @Html.AntiForgeryToken()
+    <div class="topbar">Đồ án Lập trình web · Dữ liệu sản phẩm là dữ liệu mẫu phục vụ học tập · Miễn phí vận chuyển cho đơn từ 500.000đ</div>
+    <header class="site-header sticky-top">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="brand" href="/">Nex<span>Tech</span> Store</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Mở menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <div class="search-box mx-lg-4 my-2 my-lg-0 flex-grow-1">
+                        <form action="/san-pham" method="get" class="position-relative">
+                            <input id="searchInput" name="search" class="form-control" placeholder="Tìm điện thoại, laptop, tai nghe..." autocomplete="off" />
+                            <div id="searchSuggest" class="suggest-box d-none"></div>
+                        </form>
+                    </div>
+                    <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                        <li class="nav-item"><a class="nav-link" href="/san-pham">Sản phẩm</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/combo">Combo</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/bai-viet">Góc công nghệ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/lien-he">Liên hệ</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link cart-link" href="/gio-hang">Giỏ hàng <span id="cartBadge" class="badge rounded-pill">@cartCount</span></a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">@User.Identity.Name</a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="/tai-khoan">Tài khoản của tôi</a></li>
+                                    <li><a class="dropdown-item" href="/don-hang-cua-toi">Đơn hàng của tôi</a></li>
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                                    {
+                                        <li><a class="dropdown-item" href="/Admin">Trang quản trị</a></li>
+                                    }
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            <button class="dropdown-item" type="submit">Đăng xuất</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="btn btn-accent btn-sm" href="/dang-nhap">Đăng nhập</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/dang-ky">Đăng ký</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <div class="category-bar">
+            <div class="container">
+                @await Component.InvokeAsync("CategoryMenu")
+            </div>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+        @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="brand brand-light">Nex<span>Tech</span> Store</div>
+                    <p>Cửa hàng hư cấu trong đồ án Lập trình web. Mọi sản phẩm, giá và đơn hàng đều là dữ liệu mẫu.</p>
+                    <p>Địa chỉ demo: TP. Hồ Chí Minh<br />Hotline demo: 1900 0000</p>
+                </div>
+                <div class="col-md-2">
+                    <h6>Mua sắm</h6>
+                    <a href="/san-pham">Tất cả sản phẩm</a>
+                    <a href="/gio-hang">Giỏ hàng</a>
+                    <a href="/don-hang-cua-toi">Tra cứu đơn hàng</a>
+                </div>
+                <div class="col-md-3">
+                    <h6>Thông tin</h6>
+                    <a href="/gioi-thieu">Giới thiệu</a>
+                    <a href="/chinh-sach">Điều khoản và chính sách</a>
+                    <a href="/bai-viet">Góc công nghệ</a>
+                    <a href="/lien-he">Liên hệ và bản đồ</a>
+                    <a href="/sitemap.xml">Sitemap</a>
+                    <a href="/swagger">Tài liệu API</a>
+                </div>
+                <div class="col-md-3">
+                    <h6>Nhận thông tin khuyến mãi</h6>
+                    <form id="newsletterForm" class="d-flex gap-2">
+                        <input type="email" name="email" class="form-control" placeholder="Email của bạn" required />
+                        <button class="btn btn-accent" type="submit">Đăng ký</button>
+                    </form>
+                    <div id="newsletterMsg" class="small mt-2"></div>
+                    <div class="mt-3 d-flex gap-2">
+                        <a class="btn btn-outline-light btn-sm" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https://example.com">Chia sẻ Facebook</a>
+                        <a class="btn btn-outline-light btn-sm" target="_blank" rel="noopener" href="https://zalo.me">Zalo</a>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <div class="small">© 2026 NexTech Store · Đồ án ASP.NET Core MVC</div>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast-box d-none"></div>
+    <script src="~/lib/jquery.min.js"></script>
+    <script src="~/lib/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

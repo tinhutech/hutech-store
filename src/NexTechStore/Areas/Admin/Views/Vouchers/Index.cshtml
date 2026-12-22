@@ -1,0 +1,28 @@
+@model List<Voucher>
+@{ ViewData["Title"] = "Quản lý voucher"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Quản lý voucher</h1>
+    <a class="btn btn-accent" href="/Admin/Vouchers/Create">Thêm voucher</a>
+</div>
+<div class="panel table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Mã</th><th>Loại giảm</th><th>Giá trị</th><th>Đơn tối thiểu</th><th>Đã dùng</th><th>Hạn dùng</th><th>Kích hoạt</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr><td><strong>@item.Code</strong></td><td>@item.DiscountType</td><td>@item.Value.ToString("N0")</td><td>@item.MinOrderAmount.ToString("N0")đ</td><td>@item.UsedCount / @item.UsageLimit</td><td>@item.EndAt.ToLocalTime().ToString("dd/MM/yyyy")</td><td>@(item.IsActive ? "Có" : "Không")</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" href="/Admin/Vouchers/Edit/@item.Id">Sửa</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa dữ liệu này?');">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

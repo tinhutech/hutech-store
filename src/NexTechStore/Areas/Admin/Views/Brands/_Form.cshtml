@@ -1,0 +1,8 @@
+@model Brand
+<div class="panel">
+    <div asp-validation-summary="ModelOnly" class="mb-2"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3"><label class="form-label">Tên thương hiệu</label><input asp-for="Name" type="text" class="form-control"  /><span asp-validation-for="Name"></span></div><div class="mb-3"><label class="form-label">Đường dẫn rút gọn (slug)</label><input asp-for="Slug" type="text" class="form-control"  /><span asp-validation-for="Slug"></span></div><div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Đang hiển thị</label></div>
+    <button class="btn btn-accent" type="submit">Lưu dữ liệu</button>
+    <a class="btn btn-outline-secondary" href="/Admin/Brands">Quay lại danh sách</a>
+</div>

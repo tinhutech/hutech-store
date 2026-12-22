@@ -1,0 +1,6 @@
+@model ComboFormViewModel
+@{ ViewData["Title"] = "Thêm combo"; }
+<h1 class="h3 fw-bold mb-3">Thêm combo</h1>
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+<partial name="_Form" model="Model" />
+</form>

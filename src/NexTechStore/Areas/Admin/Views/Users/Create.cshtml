@@ -1,0 +1,6 @@
+@model AdminUserFormViewModel
+@{ ViewData["Title"] = "Thêm người dùng"; }
+<h1 class="h3 fw-bold mb-3">Thêm người dùng</h1>
+<form asp-action="Create" method="post">
+<partial name="_Form" model="Model" />
+</form>

@@ -1,0 +1,28 @@
+@model List<Brand>
+@{ ViewData["Title"] = "Quản lý thương hiệu"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Quản lý thương hiệu</h1>
+    <a class="btn btn-accent" href="/Admin/Brands/Create">Thêm thương hiệu</a>
+</div>
+<div class="panel table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Tên</th><th>Đường dẫn</th><th>Hiển thị</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr><td>@item.Name</td><td>@item.Slug</td><td>@(item.IsActive ? "Có" : "Không")</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" href="/Admin/Brands/Edit/@item.Id">Sửa</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa dữ liệu này?');">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

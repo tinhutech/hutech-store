@@ -1,0 +1,67 @@
+@model ComboFormViewModel
+<div class="panel">
+    <div asp-validation-summary="ModelOnly" class="mb-2"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Slug" class="form-label"></label>
+        <input asp-for="Slug" class="form-control" placeholder="Để trống để tự tạo từ tên combo" />
+        <span asp-validation-for="Slug"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description"></span>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" type="number" class="form-control" min="0" step="1000" />
+            <span asp-validation-for="Price"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="ImageUrl" class="form-label"></label>
+            <input asp-for="ImageUrl" class="form-control" />
+            <span asp-validation-for="ImageUrl"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Hoặc tải ảnh từ máy lên</label>
+        <input type="file" name="imageFile" class="form-control image-upload-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-preview="imagePreview" />
+        <div class="form-text">Chỉ nhận ảnh JPG, PNG hoặc WebP, dung lượng tối đa 3 MB. Nếu chọn file, ảnh tải lên sẽ thay đường dẫn ảnh ở trên.</div>
+        <span class="text-danger">@Html.ValidationMessage("imageFile")</span>
+        <div class="mt-2"><img id="imagePreview" src="@Model.ImageUrl" alt="Xem trước ảnh" style="max-width:320px;max-height:200px;object-fit:contain;border-radius:8px" /></div>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+    <h2 class="h6 fw-bold mt-4">Sản phẩm thành phần</h2>
+    <p class="small text-muted">Chọn ít nhất 2 sản phẩm và số lượng của mỗi sản phẩm trong một combo. Tồn kho khi bán combo trừ theo từng thành phần.</p>
+    <div class="table-responsive mb-3">
+        <table class="table align-middle">
+            <thead><tr><th>Chọn</th><th>Sản phẩm</th><th>Giá lẻ</th><th>Tồn kho</th><th style="width:140px">Số lượng trong combo</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < Model.Items.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <input type="hidden" asp-for="Items[i].ProductId" />
+                        <input asp-for="Items[i].Selected" class="form-check-input" />
+                    </td>
+                    <td><strong>@Model.Items[i].ProductName</strong><br /><span class="text-muted small">@Model.Items[i].Sku</span></td>
+                    <td>@Model.Items[i].EffectivePrice.ToString("N0")đ</td>
+                    <td>@Model.Items[i].Stock</td>
+                    <td><input asp-for="Items[i].Quantity" type="number" class="form-control" min="1" max="100" /></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <button class="btn btn-accent" type="submit">Lưu combo</button>
+    <a class="btn btn-outline-secondary" href="/Admin/Combos">Quay lại danh sách</a>
+</div>

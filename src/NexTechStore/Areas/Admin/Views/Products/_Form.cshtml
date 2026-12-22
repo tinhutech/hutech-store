@@ -1,0 +1,30 @@
+@model Product
+<div class="panel">
+    <div asp-validation-summary="ModelOnly" class="mb-2"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3"><label class="form-label">Mã SKU</label><input asp-for="Sku" type="text" class="form-control"  /><span asp-validation-for="Sku"></span></div><div class="mb-3"><label class="form-label">Tên sản phẩm</label><input asp-for="Name" type="text" class="form-control"  /><span asp-validation-for="Name"></span></div><div class="mb-3"><label class="form-label">Đường dẫn rút gọn (slug)</label><input asp-for="Slug" type="text" class="form-control"  /><span asp-validation-for="Slug"></span></div><div class="mb-3"><label class="form-label">Danh mục</label><select asp-for="CategoryId" asp-items="@ViewBag.Categories" class="form-select"></select><span asp-validation-for="CategoryId"></span></div><div class="mb-3"><label class="form-label">Thương hiệu</label><select asp-for="BrandId" asp-items="@ViewBag.Brands" class="form-select"></select><span asp-validation-for="BrandId"></span></div><div class="mb-3"><label class="form-label">Giá gốc (đồng)</label><input asp-for="Price" type="number" class="form-control" min="0" step="1000" /><span asp-validation-for="Price"></span></div><div class="mb-3"><label class="form-label">Giá khuyến mãi (đồng, để trống nếu không giảm)</label><input asp-for="SalePrice" type="number" class="form-control" min="0" step="1000" /><span asp-validation-for="SalePrice"></span></div><div class="mb-3"><label class="form-label">Tồn kho</label><input asp-for="Stock" type="number" class="form-control" min="0" /><span asp-validation-for="Stock"></span></div><div class="mb-3"><label class="form-label">Đường dẫn ảnh</label><input asp-for="ImageUrl" type="text" class="form-control"  /><span asp-validation-for="ImageUrl"></span></div>
+    <div class="mb-3">
+        <label class="form-label">Hoặc tải ảnh từ máy lên</label>
+        <input type="file" name="imageFile" class="form-control image-upload-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-preview="imagePreview" />
+        <div class="form-text">Chỉ nhận ảnh JPG, PNG hoặc WebP, dung lượng tối đa 3 MB. Nếu chọn file, ảnh tải lên sẽ thay đường dẫn ảnh ở trên.</div>
+        <span class="text-danger">@Html.ValidationMessage("imageFile")</span>
+        <div class="mt-2"><img id="imagePreview" src="@Model.ImageUrl" alt="Xem trước ảnh" style="max-width:320px;max-height:200px;object-fit:contain;border-radius:8px" /></div>
+    </div><div class="mb-3"><label class="form-label">Mô tả ngắn</label><textarea asp-for="ShortDescription" class="form-control" rows="2"></textarea><span asp-validation-for="ShortDescription"></span></div><div class="mb-3"><label class="form-label">Mô tả chi tiết</label><textarea asp-for="Description" class="form-control" rows="5"></textarea><span asp-validation-for="Description"></span></div><div class="mb-3">
+        <label class="form-label">Quà tặng kèm</label>
+        <select asp-for="GiftProductId" class="form-select">
+            <option value="">Không tặng kèm</option>
+            @foreach (var gift in (ViewBag.GiftProducts as List<Product> ?? new List<Product>()))
+            {
+                if (gift.Id != Model.Id)
+                {
+                    <option value="@gift.Id" selected="@(Model.GiftProductId == gift.Id)">@gift.Name (tồn kho @gift.Stock)</option>
+                }
+            }
+            }
+        </select>
+        <span asp-validation-for="GiftProductId"></span>
+        <div class="form-text">Mỗi chiếc sản phẩm này bán ra tặng 1 chiếc quà. Quà trừ tồn kho khi đặt hàng và hoàn lại khi hủy đơn. Chọn "Không tặng kèm" để bỏ quà.</div>
+    </div><input type="hidden" asp-for="CreatedAt" /><div class="form-check mb-3"><input asp-for="IsFeatured" class="form-check-input" /><label asp-for="IsFeatured" class="form-check-label">Sản phẩm nổi bật</label></div><div class="form-check mb-3"><input asp-for="IsNew" class="form-check-input" /><label asp-for="IsNew" class="form-check-label">Sản phẩm mới</label></div><div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Đang kinh doanh</label></div>
+    <button class="btn btn-accent" type="submit">Lưu dữ liệu</button>
+    <a class="btn btn-outline-secondary" href="/Admin/Products">Quay lại danh sách</a>
+</div>

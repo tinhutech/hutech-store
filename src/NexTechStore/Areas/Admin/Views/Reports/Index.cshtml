@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Báo cáo thống kê";
+    var top = ViewBag.TopProducts as System.Collections.IEnumerable;
+    var lowStock = ViewBag.LowStock as List<Product> ?? new List<Product>();
+}
+<h1 class="h3 fw-bold mb-3">Báo cáo thống kê</h1>
+<form method="get" class="panel d-flex gap-2 flex-wrap align-items-end mb-3">
+    <div><label class="form-label">Từ ngày</label><input type="date" name="from" value="@ViewBag.From" class="form-control" /></div>
+    <div><label class="form-label">Đến ngày</label><input type="date" name="to" value="@ViewBag.To" class="form-control" /></div>
+    <button class="btn btn-accent" type="submit">Xem báo cáo</button>
+</form>
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="stat-card"><div class="value">@(((decimal)ViewBag.Revenue).ToString("N0"))đ</div><div class="label">Doanh thu đơn hoàn thành trong kỳ</div></div></div>
+    <div class="col-md-6"><div class="stat-card"><div class="value">@ViewBag.OrderCount</div><div class="label">Đơn hàng trong kỳ</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel">
+            <h2 class="h6 fw-bold">Sản phẩm bán chạy trong kỳ</h2>
+            <table class="table">
+                <thead><tr><th>Sản phẩm</th><th>Số lượng bán</th><th>Doanh thu</th></tr></thead>
+                <tbody>
+                @if (top is not null)
+                {
+                    foreach (dynamic item in top)
+                    {
+                        <tr><td>@item.Name</td><td>@item.Quantity</td><td>@(((decimal)item.Revenue).ToString("N0"))đ</td></tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <h2 class="h6 fw-bold">Tồn kho thấp</h2>
+            <table class="table">
+                <thead><tr><th>Sản phẩm</th><th>Tồn kho</th></tr></thead>
+                <tbody>
+                @foreach (var p in lowStock)
+                {
+                    <tr><td>@p.Name</td><td><span class="badge bg-warning text-dark">@p.Stock</span></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

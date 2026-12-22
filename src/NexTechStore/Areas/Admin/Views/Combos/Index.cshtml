@@ -1,0 +1,48 @@
+@model List<Combo>
+@{
+    ViewData["Title"] = "Quản lý combo";
+    var orderCounts = ViewBag.OrderCounts as Dictionary<int, int> ?? new();
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 fw-bold mb-0">Quản lý combo</h1>
+    <a class="btn btn-accent" href="/Admin/Combos/Create">Thêm combo</a>
+</div>
+<form method="get" class="panel d-flex gap-2 flex-wrap mb-3">
+    <input name="search" value="@ViewBag.Search" class="form-control" style="max-width:360px" placeholder="Tìm theo tên hoặc đường dẫn combo" />
+    <button class="btn btn-accent" type="submit">Tìm kiếm</button>
+</form>
+<div class="panel table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Ảnh</th><th>Combo</th><th>Thành phần</th><th>Giá combo</th><th>Giá lẻ cộng lại</th><th>Đủ hàng cho</th><th>Hiển thị</th><th>Đã bán trong đơn</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var combo in Model)
+        {
+            <tr>
+                <td><img src="@combo.ImageUrl" width="64" height="48" style="object-fit:cover;border-radius:6px" alt="" /></td>
+                <td><strong>@combo.Name</strong><br /><span class="text-muted small">/combo/@combo.Slug</span></td>
+                <td class="small">@string.Join(", ", combo.Items.Select(i => $"{i.Product?.Name} x{i.Quantity}"))</td>
+                <td>@combo.Price.ToString("N0")đ</td>
+                <td>@combo.ComponentsTotal.ToString("N0")đ</td>
+                <td>@combo.AvailableQuantity combo</td>
+                <td>@(combo.IsActive ? "Có" : "Đang ẩn")</td>
+                <td>@orderCounts.GetValueOrDefault(combo.Id) dòng đơn</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" href="/Admin/Combos/Edit/@combo.Id">Sửa</a>
+                    <form asp-action="ToggleActive" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@combo.Id" />
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">@(combo.IsActive ? "Ẩn" : "Hiện")</button>
+                    </form>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa combo này? Combo đã có trong đơn hàng cũ sẽ bị chặn xóa để giữ lịch sử đơn.');">
+                            <input type="hidden" name="id" value="@combo.Id" />
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <p class="small text-muted mb-0">Combo đã xuất hiện trong đơn hàng cũ không xóa được để giữ lịch sử đơn; hãy bấm Ẩn để ngừng bán. Nhân viên thêm và sửa được combo, chỉ quản trị viên mới xóa.</p>
+</div>

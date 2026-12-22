@@ -1,0 +1,20 @@
+@model Product
+<div class="col-6 col-md-4 col-xl-3">
+    <article class="product-card h-100">
+        <a href="/san-pham/@Model.Slug" class="product-thumb">
+            <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+            @if (Model.DiscountPercent > 0) { <span class="discount-badge">-@Model.DiscountPercent%</span> }
+            @if (Model.IsNew) { <span class="new-badge">Mới</span> }
+        </a>
+        <div class="product-body">
+            <div class="product-brand">@Model.Brand?.Name</div>
+            <h3><a href="/san-pham/@Model.Slug">@Model.Name</a></h3>
+            <div class="price-row">
+                <strong>@Model.EffectivePrice.ToString("N0")đ</strong>
+                @if (Model.DiscountPercent > 0) { <del>@Model.Price.ToString("N0")đ</del> }
+            </div>
+            <div class="stock @(Model.Stock > 0 ? "" : "text-danger")">@(Model.Stock > 0 ? $"Còn {Model.Stock} sản phẩm" : "Hết hàng")</div>
+            <button class="btn btn-accent w-100 add-to-cart" data-id="@Model.Id" @(Model.Stock <= 0 ? "disabled" : "")>Thêm vào giỏ</button>
+        </div>
+    </article>
+</div>

@@ -1,0 +1,30 @@
+@model Order
+@{ ViewData["Title"] = "Đặt hàng thành công"; }
+<div class="panel text-center py-5">
+    <h1 class="h3 fw-bold text-success">Đặt hàng thành công</h1>
+    <p>Mã đơn hàng của bạn là <strong>@Model.Code</strong>. Tổng thanh toán <strong class="text-danger">@Model.Total.ToString("N0")đ</strong> bằng @Model.PaymentMethod.</p>
+    <p>Trạng thái thanh toán: <strong>@Model.PaymentStatusText</strong>@if (Model.PaidAt is not null) { <span class="text-muted"> lúc @Model.PaidAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span> }</p>
+    @if (Model.PaymentMethod == "VNPay" && Model.PaymentStatus != PaymentStatus.Paid && Model.Status != OrderStatus.Cancelled)
+    {
+        <p><a class="btn btn-warning fw-semibold" href="/thanh-toan/vnpay/@Model.Code">Thanh toán VNPay ngay</a></p>
+    }
+    <p class="text-muted">Hệ thống đã ghi nhật ký email xác nhận vào cơ sở dữ liệu. Đồ án không gửi email thật theo phạm vi đã chốt.</p>
+    <div class="table-responsive text-start mt-4">
+        <table class="table">
+            <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
+            <tbody>
+            @foreach (var d in Model.Details)
+            {
+                <tr><td>@d.ProductName
+                    @if (d.Components.Any())
+                    {
+                        <span class="badge bg-warning text-dark">Combo</span>
+                        <div class="small text-muted">@string.Join(", ", d.Components.Select(c => $"{c.ProductName} x{c.Quantity}"))</div>
+                    }</td><td>@d.UnitPrice.ToString("N0")đ</td><td>@d.Quantity</td><td>@((d.UnitPrice * d.Quantity).ToString("N0"))đ</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <a class="btn btn-accent" href="/san-pham">Tiếp tục mua sắm</a>
+    @if (User.Identity?.IsAuthenticated == true) { <a class="btn btn-outline-primary" href="/don-hang-cua-toi">Xem đơn hàng của tôi</a> }
+</div>

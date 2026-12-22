@@ -1,0 +1,68 @@
+@model ProductListViewModel
+@{ ViewData["Title"] = "Sản phẩm"; }
+
+<h1 class="h3 fw-bold mb-3">Sản phẩm <span class="text-muted fs-6">(@Model.Total sản phẩm)</span></h1>
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <form method="get" action="/san-pham" class="panel filter-panel">
+            <h2 class="h6 fw-bold">Bộ lọc</h2>
+            <label class="form-label mt-2">Từ khóa</label>
+            <input name="search" value="@Model.Search" class="form-control" placeholder="Tên hoặc mã sản phẩm" />
+            <label class="form-label mt-3">Danh mục</label>
+            <select name="categoryId" class="form-select">
+                <option value="">Tất cả danh mục</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@(cat.ParentId is null ? cat.Name : "— " + cat.Name)</option>
+                }
+            </select>
+            <label class="form-label mt-3">Thương hiệu</label>
+            <select name="brandId" class="form-select">
+                <option value="">Tất cả thương hiệu</option>
+                @foreach (var brand in Model.Brands)
+                {
+                    <option value="@brand.Id" selected="@(Model.BrandId == brand.Id)">@brand.Name</option>
+                }
+            </select>
+            <label class="form-label mt-3">Khoảng giá</label>
+            <div class="d-flex gap-2">
+                <input name="minPrice" type="number" min="0" value="@Model.MinPrice" class="form-control" placeholder="Từ" />
+                <input name="maxPrice" type="number" min="0" value="@Model.MaxPrice" class="form-control" placeholder="Đến" />
+            </div>
+            <label class="form-label mt-3">Sắp xếp</label>
+            <select name="sort" class="form-select">
+                <option value="">Nổi bật trước</option>
+                <option value="price-asc" selected="@(Model.Sort == "price-asc")">Giá tăng dần</option>
+                <option value="price-desc" selected="@(Model.Sort == "price-desc")">Giá giảm dần</option>
+                <option value="name" selected="@(Model.Sort == "name")">Tên A đến Z</option>
+            </select>
+            <button class="btn btn-accent w-100 mt-3" type="submit">Áp dụng bộ lọc</button>
+            <a class="btn btn-outline-secondary w-100 mt-2" href="/san-pham">Xóa bộ lọc</a>
+        </form>
+    </aside>
+    <section class="col-lg-9">
+        @if (!Model.Products.Any())
+        {
+            <div class="panel text-center py-5">
+                <p class="mb-2">Không tìm thấy sản phẩm phù hợp.</p>
+                <a class="btn btn-accent" href="/san-pham">Xem tất cả sản phẩm</a>
+            </div>
+        }
+        else
+        {
+            <div id="productGrid" class="row g-3">
+                @foreach (var product in Model.Products) { <partial name="_ProductCard" model="product" /> }
+            </div>
+            @if (Model.HasMore)
+            {
+                <div class="text-center mt-4">
+                    <button id="loadMoreBtn" class="btn btn-outline-primary px-4" data-page="@Model.Page"
+                            data-search="@Model.Search" data-category="@Model.CategoryId" data-brand="@Model.BrandId"
+                            data-min="@Model.MinPrice" data-max="@Model.MaxPrice" data-sort="@Model.Sort">
+                        Xem thêm sản phẩm
+                    </button>
+                </div>
+            }
+        }
+    </section>
+</div>

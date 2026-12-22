@@ -1,0 +1,28 @@
+@model List<Banner>
+@{ ViewData["Title"] = "Quản lý banner"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Quản lý banner</h1>
+    <a class="btn btn-accent" href="/Admin/Banners/Create">Thêm banner</a>
+</div>
+<div class="panel table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Ảnh</th><th>Tiêu đề</th><th>Phụ đề</th><th>Thứ tự</th><th>Hiển thị</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr><td><img src="@item.ImageUrl" width="110" height="44" style="object-fit:cover;border-radius:6px" alt="" /></td><td>@item.Title</td><td>@item.Subtitle</td><td>@item.SortOrder</td><td>@(item.IsActive ? "Có" : "Không")</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" href="/Admin/Banners/Edit/@item.Id">Sửa</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa dữ liệu này?');">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

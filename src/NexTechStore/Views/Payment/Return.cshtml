@@ -1,0 +1,48 @@
+@model VnPayReturnViewModel
+@{
+    ViewData["Title"] = "Kết quả thanh toán VNPay";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="panel text-center py-5">
+            @if (Model.IsDemoMode)
+            {
+                <div class="alert alert-warning text-start">
+                    Kết quả từ <strong>chế độ mô phỏng nội bộ</strong> vì website chưa cấu hình thông tin
+                    đối tác VNPay sandbox. Đây không phải giao dịch thanh toán thật.
+                </div>
+            }
+            @if (!Model.SignatureValid)
+            {
+                <h1 class="h3 fw-bold text-danger">Chữ ký kết quả không hợp lệ</h1>
+                <p>Hệ thống không cập nhật trạng thái thanh toán vì chữ ký HMAC SHA512 của callback không khớp.</p>
+            }
+            else if (Model.Success && Model.Order is not null)
+            {
+                <h1 class="h3 fw-bold text-success">Thanh toán thành công</h1>
+                <p>Đơn <strong>@Model.Order.Code</strong> đã được ghi nhận thanh toán
+                   <strong class="text-danger">@Model.Order.Total.ToString("N0")đ</strong> qua VNPay@(Model.IsDemoMode ? " (mô phỏng nội bộ)" : " sandbox").</p>
+                @if (!string.IsNullOrEmpty(Model.Order.PaymentTransactionNo))
+                {
+                    <p class="text-muted">Mã giao dịch: @Model.Order.PaymentTransactionNo</p>
+                }
+            }
+            else
+            {
+                <h1 class="h3 fw-bold text-danger">Thanh toán chưa thành công</h1>
+                <p>@(Model.Order is null ? "Không tìm thấy đơn hàng tương ứng." : $"Đơn {Model.Order.Code} vẫn đang chờ thanh toán. Bạn có thể thanh toán lại hoặc chọn phương thức khác khi đặt đơn mới.")</p>
+            }
+            <div class="d-flex gap-2 justify-content-center flex-wrap mt-3">
+                @if (Model.Order is not null)
+                {
+                    <a class="btn btn-accent" href="/dat-hang-thanh-cong/@Model.Order.Code">Xem đơn hàng</a>
+                    @if (!Model.Success && Model.Order.PaymentMethod == "VNPay" && Model.Order.Status != OrderStatus.Cancelled)
+                    {
+                        <a class="btn btn-warning fw-semibold" href="/thanh-toan/vnpay/@Model.Order.Code">Thanh toán lại</a>
+                    }
+                }
+                <a class="btn btn-outline-primary" href="/san-pham">Tiếp tục mua sắm</a>
+            </div>
+        </div>
+    </div>
+</div>

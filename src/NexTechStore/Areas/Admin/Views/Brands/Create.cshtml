@@ -1,0 +1,6 @@
+@model Brand
+@{ ViewData["Title"] = "Thêm thương hiệu"; }
+<h1 class="h3 fw-bold mb-3">Thêm thương hiệu</h1>
+<form asp-action="Create" method="post">
+<partial name="_Form" model="Model" />
+</form>

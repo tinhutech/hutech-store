@@ -1,0 +1,8 @@
+@model Category
+<div class="panel">
+    <div asp-validation-summary="ModelOnly" class="mb-2"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3"><label class="form-label">Tên danh mục</label><input asp-for="Name" type="text" class="form-control"  /><span asp-validation-for="Name"></span></div><div class="mb-3"><label class="form-label">Đường dẫn rút gọn (slug)</label><input asp-for="Slug" type="text" class="form-control"  /><span asp-validation-for="Slug"></span></div><div class="mb-3"><label class="form-label">Danh mục cha</label><select asp-for="ParentId" asp-items="@ViewBag.Parents" class="form-select"><option value="">Không có (danh mục gốc)</option></select></div><div class="mb-3"><label class="form-label">Thứ tự hiển thị</label><input asp-for="SortOrder" type="number" class="form-control"  /><span asp-validation-for="SortOrder"></span></div><div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Đang hiển thị</label></div>
+    <button class="btn btn-accent" type="submit">Lưu dữ liệu</button>
+    <a class="btn btn-outline-secondary" href="/Admin/Categories">Quay lại danh sách</a>
+</div>

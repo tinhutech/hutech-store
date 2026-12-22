@@ -1,0 +1,59 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Tổng quan"; }
+<h1 class="h3 fw-bold mb-3">Tổng quan hệ thống</h1>
+<div class="row g-3">
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.TotalCustomers</div><div class="label">Tài khoản người dùng</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.OrdersToday</div><div class="label">Đơn hàng hôm nay</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.RevenueThisMonth.ToString("N0")đ</div><div class="label">Doanh thu tháng này (đơn hoàn thành)</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.VisitsToday</div><div class="label">Lượt truy cập hôm nay</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.PendingOrders</div><div class="label">Đơn chờ xác nhận</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.ProcessingOrders</div><div class="label">Đơn đang xử lý và giao</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.CompletedOrders</div><div class="label">Đơn hoàn thành</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.CancelledOrders</div><div class="label">Đơn đã hủy</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.TotalProducts</div><div class="label">Sản phẩm đang kinh doanh</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.LowStockProducts</div><div class="label">Sản phẩm sắp hết hàng</div></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-7">
+        <div class="panel">
+            <h2 class="h6 fw-bold">Doanh thu 7 ngày gần nhất</h2>
+            <canvas id="revenueChart" height="220"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <h2 class="h6 fw-bold">Đơn hàng gần nhất</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Mã đơn</th><th>Khách</th><th>Tổng</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td><a href="/Admin/Orders/Details/@order.Id">@order.Code</a></td>
+                            <td>@order.CustomerName</td>
+                            <td>@order.Total.ToString("N0")đ</td>
+                            <td><span class="badge bg-primary">@order.Status</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueLabels)),
+                datasets: [{ label: 'Doanh thu (đồng)', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueValues)), backgroundColor: '#00b4a2', borderRadius: 6 }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    </script>
+}

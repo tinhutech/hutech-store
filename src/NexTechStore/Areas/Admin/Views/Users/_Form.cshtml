@@ -1,0 +1,41 @@
+@model AdminUserFormViewModel
+<div class="panel">
+    <div asp-validation-summary="ModelOnly" class="mb-2"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PhoneNumber" class="form-label"></label>
+        <input asp-for="PhoneNumber" class="form-control" />
+        <span asp-validation-for="PhoneNumber"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Role" class="form-label"></label>
+        <select asp-for="Role" class="form-select">
+            <option value="Admin">Admin — quản trị viên</option>
+            <option value="Staff">Staff — nhân viên</option>
+            <option value="Customer">Customer — khách hàng</option>
+        </select>
+        <span asp-validation-for="Role"></span>
+        <div class="form-text">Không thể tự đổi vai trò của chính mình và không thể hạ quyền quản trị viên cuối cùng còn hoạt động.</div>
+    </div>
+    @if (string.IsNullOrEmpty(Model.Id))
+    {
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password"></span>
+            <div class="form-text">Mật khẩu tối thiểu 6 ký tự. Bàn giao riêng cho người dùng và yêu cầu đổi sau lần đăng nhập đầu.</div>
+        </div>
+    }
+    <button class="btn btn-accent" type="submit">Lưu tài khoản</button>
+    <a class="btn btn-outline-secondary" href="/Admin/Users">Quay lại danh sách</a>
+</div>

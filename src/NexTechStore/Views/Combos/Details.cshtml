@@ -1,0 +1,51 @@
+@model Combo
+@{ ViewData["Title"] = Model.Name; }
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="/combo">Combo tiết kiệm</a></li>
+        <li class="breadcrumb-item active">@Model.Name</li>
+    </ol>
+</nav>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="panel p-0 overflow-hidden">
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="w-100" />
+        </div>
+        <p class="small text-muted mt-2">Ảnh minh họa dữ liệu demo, không phải ảnh sản phẩm thật.</p>
+    </div>
+    <div class="col-lg-6">
+        <div class="product-brand">Combo tiết kiệm</div>
+        <h1 class="h3 fw-bold">@Model.Name</h1>
+        <p class="text-muted">@Model.Description</p>
+        <h2 class="h6 fw-bold">Sản phẩm trong combo</h2>
+        <ul>
+            @foreach (var item in Model.Items)
+            {
+                <li>
+                    <a href="/san-pham/@item.Product?.Slug">@item.Product?.Name</a> x @item.Quantity
+                    <span class="text-muted">(giá lẻ @((item.Product?.EffectivePrice ?? 0).ToString("N0"))đ, còn @(item.Product?.Stock ?? 0) chiếc)</span>
+                </li>
+            }
+        </ul>
+        <div class="d-flex align-items-baseline gap-3">
+            <span class="detail-price">@Model.Price.ToString("N0")đ</span>
+            @if (Model.ComponentsTotal > Model.Price)
+            {
+                <del class="text-muted">@Model.ComponentsTotal.ToString("N0")đ</del>
+                <span class="badge bg-danger">Tiết kiệm @((Model.ComponentsTotal - Model.Price).ToString("N0"))đ</span>
+            }
+        </div>
+        <p class="mt-2">@(Model.AvailableQuantity > 0 ? $"Còn đủ hàng cho {Model.AvailableQuantity} combo" : "Combo đã hết hàng do một thành phần không đủ tồn kho")</p>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <input id="comboQty" type="number" value="1" min="1" max="@Math.Max(1, Model.AvailableQuantity)" class="form-control qty-input" />
+            <button class="btn btn-accent add-combo-to-cart" data-id="@Model.Id" @(Model.AvailableQuantity <= 0 ? "disabled" : "")>Thêm combo vào giỏ</button>
+            <form asp-controller="Cart" asp-action="AddCombo" method="post">
+                <input type="hidden" name="comboId" value="@Model.Id" />
+                <input type="hidden" name="quantity" value="1" />
+                <input type="hidden" name="buyNow" value="true" />
+                <button class="btn btn-warning fw-semibold" type="submit" @(Model.AvailableQuantity <= 0 ? "disabled" : "")>Mua ngay</button>
+            </form>
+        </div>
+    </div>
+</div>

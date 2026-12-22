@@ -1,0 +1,29 @@
+@model List<Product>
+@{ ViewData["Title"] = "Quản lý sản phẩm"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Quản lý sản phẩm</h1>
+    <a class="btn btn-accent" href="/Admin/Products/Create">Thêm sản phẩm</a>
+</div>
+<form method="get" class="panel d-flex gap-2 mb-3"><input name="search" value="@ViewBag.Search" class="form-control" style="max-width:360px" placeholder="Tìm theo tên hoặc mã SKU" /><button class="btn btn-accent" type="submit">Tìm kiếm</button></form>
+<div class="panel table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Ảnh</th><th>Tên</th><th>Danh mục</th><th>Thương hiệu</th><th>Giá</th><th>Tồn kho</th><th>Quà tặng kèm</th><th>Hiển thị</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr><td><img src="@item.ImageUrl" width="64" height="48" style="object-fit:cover;border-radius:6px" alt="" /></td><td><strong>@item.Name</strong><br /><span class="text-muted small">@item.Sku</span></td><td>@item.Category?.Name</td><td>@item.Brand?.Name</td><td>@item.EffectivePrice.ToString("N0")đ</td><td>@item.Stock</td><td class="small">@(item.GiftProduct?.Name ?? "—")</td><td>@(item.IsActive ? "Có" : "Không")</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" href="/Admin/Products/Edit/@item.Id">Sửa</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa dữ liệu này?');">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

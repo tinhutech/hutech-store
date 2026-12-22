@@ -1,0 +1,44 @@
+@model List<RecommendationItem>
+@if (Model.Any())
+{
+    var fromOrders = Model.Any(r => r.FromOrders);
+    <div class="section-title">
+        <h2>@(fromOrders ? "Thường mua cùng nhau" : "Gợi ý cùng loại")</h2>
+    </div>
+    <p class="small text-muted">
+        @(fromOrders
+            ? "Gợi ý suy ra từ các đơn hàng đã đặt tại cửa hàng, không phải trí tuệ nhân tạo."
+            : "Dữ liệu đơn hàng chưa đủ để suy ra thói quen mua kèm, hệ thống tạm gợi ý sản phẩm cùng loại.")
+    </p>
+    <div class="row g-3">
+        @foreach (var item in Model)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+                <article class="product-card h-100">
+                    <a href="/san-pham/@item.Product.Slug" class="product-thumb">
+                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name" loading="lazy" />
+                        @if (item.Product.DiscountPercent > 0) { <span class="discount-badge">-@item.Product.DiscountPercent%</span> }
+                    </a>
+                    <div class="product-body">
+                        <div class="product-brand">@item.Product.Brand?.Name</div>
+                        <h3><a href="/san-pham/@item.Product.Slug">@item.Product.Name</a></h3>
+                        @if (item.FromOrders)
+                        {
+                            <div class="small text-success">Đã được mua cùng trong @item.CoPurchaseOrders đơn hàng</div>
+                        }
+                        else
+                        {
+                            <div class="small text-muted">Gợi ý cùng loại</div>
+                        }
+                        <div class="price-row">
+                            <strong>@item.Product.EffectivePrice.ToString("N0")đ</strong>
+                            @if (item.Product.DiscountPercent > 0) { <del>@item.Product.Price.ToString("N0")đ</del> }
+                        </div>
+                        <div class="stock">Còn @item.Product.Stock sản phẩm</div>
+                        <button class="btn btn-accent w-100 add-to-cart" data-id="@item.Product.Id" data-qty="1">Thêm nhanh vào giỏ</button>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

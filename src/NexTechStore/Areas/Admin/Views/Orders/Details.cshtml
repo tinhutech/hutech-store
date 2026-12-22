@@ -1,0 +1,60 @@
+@model Order
+@{ ViewData["Title"] = "Chi tiết đơn " + Model.Code; }
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 fw-bold mb-0">Đơn hàng @Model.Code</h1>
+    <a class="btn btn-outline-secondary" href="/Admin/Orders">Quay lại danh sách</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel table-responsive">
+            <h2 class="h6 fw-bold">Sản phẩm trong đơn</h2>
+            <table class="table align-middle">
+                <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
+                <tbody>
+                @foreach (var d in Model.Details)
+                {
+                    <tr><td>@d.ProductName
+                    @if (d.IsGift) { <span class="badge bg-success">Quà tặng kèm</span> }
+                    @if (d.Components.Any())
+                    {
+                        <span class="badge bg-warning text-dark">Combo</span>
+                        <div class="small text-muted">@string.Join(", ", d.Components.Select(c => $"{c.ProductName} x{c.Quantity}"))</div>
+                    }</td><td>@d.UnitPrice.ToString("N0")đ</td><td>@d.Quantity</td><td>@((d.UnitPrice * d.Quantity).ToString("N0"))đ</td></tr>
+                }
+                </tbody>
+            </table>
+            <div class="text-end">
+                <div>Tạm tính: @Model.Subtotal.ToString("N0")đ</div>
+                <div>Giảm giá @(Model.VoucherCode is null ? "" : $"({Model.VoucherCode})"): -@Model.DiscountAmount.ToString("N0")đ</div>
+                <div>Phí vận chuyển: @Model.ShippingFee.ToString("N0")đ</div>
+                <div class="fs-5">Tổng thanh toán: <strong class="text-danger">@Model.Total.ToString("N0")đ</strong></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <h2 class="h6 fw-bold">Thông tin khách hàng</h2>
+            <p class="mb-1"><strong>@Model.CustomerName</strong></p>
+            <p class="mb-1">@Model.Email · @Model.Phone</p>
+            <p class="mb-1">@Model.Address</p>
+            <p class="mb-1">Thanh toán: @Model.PaymentMethod — <strong>@Model.PaymentStatusText</strong></p>
+            @if (Model.PaidAt is not null) { <p class="mb-1">Thời điểm thanh toán: @Model.PaidAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p> }
+            @if (!string.IsNullOrEmpty(Model.PaymentTransactionNo)) { <p class="mb-1">Mã giao dịch VNPay: @Model.PaymentTransactionNo@(string.IsNullOrEmpty(Model.PaymentBankCode) ? "" : $" · Ngân hàng {Model.PaymentBankCode}")</p> }
+            @if (!string.IsNullOrEmpty(Model.PaymentTxnRef)) { <p class="mb-1 small text-muted">Mã tham chiếu giao dịch: @Model.PaymentTxnRef</p> }
+            <p class="mb-3">Ngày đặt: @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+            @if (!string.IsNullOrEmpty(Model.Note)) { <p>Ghi chú: @Model.Note</p> }
+            <h2 class="h6 fw-bold mt-4">Cập nhật trạng thái</h2>
+            <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select name="status" class="form-select">
+                    @foreach (var status in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@status" selected="@(Model.Status == status)">@status</option>
+                    }
+                </select>
+                <button class="btn btn-accent text-nowrap" type="submit">Cập nhật</button>
+            </form>
+            <p class="small text-muted mt-2">Hủy đơn sẽ hoàn lại tồn kho, gồm cả quà tặng kèm và thành phần combo. Mở lại đơn đã hủy sẽ trừ tồn kho trở lại.</p>
+        </div>
+    </div>
+</div>

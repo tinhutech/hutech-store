@@ -1,0 +1,10 @@
+bin/
+obj/
+publish/
+*.db
+*.db-shm
+*.db-wal
+.vs/
+*.user
+src/NexTechStore/wwwroot/uploads/*
+!src/NexTechStore/wwwroot/uploads/.gitkeep

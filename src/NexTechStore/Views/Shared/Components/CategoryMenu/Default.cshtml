@@ -1,0 +1,19 @@
+@model List<Category>
+<ul class="category-menu">
+    <li><a href="/san-pham">Tất cả</a></li>
+    @foreach (var cat in Model)
+    {
+        <li class="has-child">
+            <a href="/san-pham?categoryId=@cat.Id">@cat.Name</a>
+            @if (cat.Children.Any(c => c.IsActive))
+            {
+                <ul class="category-sub">
+                    @foreach (var child in cat.Children.Where(c => c.IsActive).OrderBy(c => c.SortOrder))
+                    {
+                        <li><a href="/san-pham?categoryId=@child.Id">@child.Name</a></li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+</ul>

@@ -1,0 +1,42 @@
+@model List<Combo>
+@{ ViewData["Title"] = "Combo tiết kiệm"; }
+<h1 class="h3 fw-bold mb-3">Combo tiết kiệm</h1>
+@if (!Model.Any())
+{
+    <div class="panel text-center py-5"><p>Chưa có combo nào đang kinh doanh.</p></div>
+}
+<div class="row g-3">
+    @foreach (var combo in Model)
+    {
+        <div class="col-md-6">
+            <article class="combo-card h-100">
+                <a href="/combo/@combo.Slug"><img src="@combo.ImageUrl" alt="@combo.Name" loading="lazy" /></a>
+                <div class="p-3">
+                    <h2 class="h5"><a href="/combo/@combo.Slug">@combo.Name</a></h2>
+                    <p class="text-muted">@combo.Description</p>
+                    <ul class="small">
+                        @foreach (var item in combo.Items) { <li>@item.Product?.Name x @item.Quantity</li> }
+                    </ul>
+                    <div class="price-row">
+                        <strong>@combo.Price.ToString("N0")đ</strong>
+                        @if (combo.ComponentsTotal > combo.Price)
+                        {
+                            <del>@combo.ComponentsTotal.ToString("N0")đ</del>
+                            <span class="badge bg-danger">Tiết kiệm @((combo.ComponentsTotal - combo.Price).ToString("N0"))đ</span>
+                        }
+                    </div>
+                    <p class="small mt-2">@(combo.AvailableQuantity > 0 ? $"Còn đủ hàng cho {combo.AvailableQuantity} combo" : "Combo đã hết hàng")</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-accent add-combo-to-cart" data-id="@combo.Id" @(combo.AvailableQuantity <= 0 ? "disabled" : "")>Thêm combo vào giỏ</button>
+                        <form asp-controller="Cart" asp-action="AddCombo" method="post">
+                            <input type="hidden" name="comboId" value="@combo.Id" />
+                            <input type="hidden" name="quantity" value="1" />
+                            <input type="hidden" name="buyNow" value="true" />
+                            <button class="btn btn-warning fw-semibold" type="submit" @(combo.AvailableQuantity <= 0 ? "disabled" : "")>Mua ngay</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+    }
+</div>

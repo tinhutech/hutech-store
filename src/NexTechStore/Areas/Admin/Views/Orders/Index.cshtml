@@ -1,0 +1,34 @@
+@model List<Order>
+@{ ViewData["Title"] = "Quản lý đơn hàng"; }
+<h1 class="h3 fw-bold mb-3">Quản lý đơn hàng</h1>
+<form method="get" class="panel d-flex gap-2 flex-wrap mb-3">
+    <input name="search" value="@ViewBag.Search" class="form-control" style="max-width:320px" placeholder="Tìm mã đơn, khách hàng, điện thoại" />
+    <select name="status" class="form-select" style="max-width:220px">
+        <option value="">Tất cả trạng thái</option>
+        @foreach (var status in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@status" selected="@(ViewBag.Status?.ToString() == status.ToString())">@status</option>
+        }
+    </select>
+    <button class="btn btn-accent" type="submit">Tìm kiếm</button>
+</form>
+<div class="panel table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td><strong>@order.Code</strong></td>
+                <td>@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@order.CustomerName<br /><span class="text-muted small">@order.Phone</span></td>
+                <td>@order.Details.Sum(d => d.Quantity) sản phẩm</td>
+                <td>@order.Total.ToString("N0")đ</td>
+                <td>@order.PaymentMethod<br /><span class="small">@order.PaymentStatusText</span></td>
+                <td><span class="badge bg-primary">@order.Status</span></td>
+                <td><a class="btn btn-outline-primary btn-sm" href="/Admin/Orders/Details/@order.Id">Chi tiết</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

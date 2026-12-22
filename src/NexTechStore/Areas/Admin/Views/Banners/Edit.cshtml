@@ -1,0 +1,6 @@
+@model Banner
+@{ ViewData["Title"] = "Sửa banner"; }
+<h1 class="h3 fw-bold mb-3">Sửa banner</h1>
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+<partial name="_Form" model="Model" />
+</form>

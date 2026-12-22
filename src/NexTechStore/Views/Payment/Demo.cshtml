@@ -1,0 +1,53 @@
+@model Order
+@{
+    ViewData["Title"] = "Cổng thanh toán VNPay mô phỏng nội bộ";
+    var signatureValid = ViewBag.SignatureValid == true;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="alert alert-warning">
+                <strong>Trang mô phỏng nội bộ của NexTech Store, không phải trang của VNPay.</strong>
+                Website chưa được cấu hình mã website (TmnCode) và khóa bí mật (HashSecret) của đối tác
+                VNPay sandbox nên chưa nối cổng thật. Trang này mô phỏng đúng luồng ký HMAC SHA512,
+                IPN và Return để kiểm chứng; không có giao dịch tiền thật nào diễn ra.
+            </div>
+            @if (Model is null)
+            {
+                <h1 class="h4 fw-bold text-danger">Không tìm thấy đơn hàng</h1>
+                <p>Mã tham chiếu giao dịch không khớp đơn hàng nào trong hệ thống.</p>
+            }
+            else if (!signatureValid)
+            {
+                <h1 class="h4 fw-bold text-danger">Chữ ký yêu cầu thanh toán không hợp lệ</h1>
+                <p>Cổng mô phỏng từ chối xử lý vì chữ ký HMAC SHA512 của yêu cầu không khớp, giống cổng thật.</p>
+            }
+            else
+            {
+                <h1 class="h4 fw-bold">Thanh toán đơn @Model.Code</h1>
+                <table class="table">
+                    <tbody>
+                        <tr><td>Khách hàng</td><td><strong>@Model.CustomerName</strong></td></tr>
+                        <tr><td>Số tiền</td><td><strong class="text-danger">@Model.Total.ToString("N0")đ</strong></td></tr>
+                        <tr><td>Mã tham chiếu giao dịch</td><td>@Model.PaymentTxnRef</td></tr>
+                        <tr><td>Trạng thái thanh toán hiện tại</td><td>@Model.PaymentStatusText</td></tr>
+                    </tbody>
+                </table>
+                <p class="text-muted small">Bấm nút bên dưới để mô phỏng kết quả tại cổng thanh toán. Hệ thống sẽ dựng callback có chữ ký, xử lý như IPN rồi chuyển về trang kết quả.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <form asp-controller="Payment" asp-action="DemoConfirm" method="post">
+                        <input type="hidden" name="txnRef" value="@Model.PaymentTxnRef" />
+                        <input type="hidden" name="success" value="true" />
+                        <button class="btn btn-accent btn-lg" type="submit">Thanh toán thành công (mô phỏng)</button>
+                    </form>
+                    <form asp-controller="Payment" asp-action="DemoConfirm" method="post">
+                        <input type="hidden" name="txnRef" value="@Model.PaymentTxnRef" />
+                        <input type="hidden" name="success" value="false" />
+                        <button class="btn btn-outline-danger btn-lg" type="submit">Hủy thanh toán (mô phỏng)</button>
+                    </form>
+                </div>
+            }
+            <p class="mt-3 mb-0"><a href="/">Về trang chủ</a></p>
+        </div>
+    </div>
+</div>
