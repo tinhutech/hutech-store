@@ -1,6 +1,6 @@
-# Nguồn và giấy phép hình ảnh — Hutech Store
+# Nguồn ảnh — Hutech Store
 
-Toàn bộ ảnh sản phẩm, banner, danh mục, bài viết, combo và ảnh cửa hàng trong Hutech Store là **ảnh minh họa cùng loại lấy từ nguồn mở**, dùng cho đồ án học tập. Ảnh không nhất thiết đúng model sản phẩm ghi trên trang; sản phẩm, giá và thông tin cửa hàng đều là dữ liệu mẫu. Bảng dưới đây ghi từng file ảnh đang dùng trong `wwwroot/images`, trang nguồn, giấy phép, tác giả (nếu nguồn có ghi) và ghi chú mức độ khớp model theo hồ sơ tải ảnh.
+Ảnh sản phẩm, banner, danh mục, bài viết và combo trong web lấy từ Pexels. Riêng ảnh kính cường lực lấy từ Wikimedia Commons. Một số ảnh chỉ cùng loại, chưa đúng model ghi trên trang. Bảng dưới ghi từng file, link nguồn và giấy phép.
 
 | File ảnh | Nguồn | Giấy phép | Tác giả | Ghi chú |
 |---|---|---|---|---|
@@ -53,4 +53,4 @@ Toàn bộ ảnh sản phẩm, banner, danh mục, bài viết, combo và ảnh 
 | `src/NexTechStore/wwwroot/images/site/og-image.jpg` | Tự tạo bằng Pillow (nền navy, chữ HUTECH STORE) | Theo giấy phép MIT của project | — | Ảnh chia sẻ khi đăng liên kết (Open Graph), 1200×630. |
 | `src/NexTechStore/wwwroot/images/products/placeholder.svg` | Tự tạo trong đồ án | Theo giấy phép MIT của project | — | Ảnh chờ cho sản phẩm/danh mục quản trị tạo mới chưa có ảnh. |
 
-Ảnh do quản trị viên tải lên trong lúc vận hành (thư mục `wwwroot/uploads`) không thuộc danh sách này; người tải chịu trách nhiệm về quyền sử dụng ảnh mình tải lên.
+Ảnh do quản trị viên tải lên trong lúc vận hành (thư mục `wwwroot/uploads`) không thuộc danh sách này; người tải chịu trách nhiệm về quyền sử dụng ảnh đã tải lên.

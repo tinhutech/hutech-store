@@ -1,13 +1,8 @@
 # Ảnh chụp giao diện Hutech Store
 
-20 ảnh PNG chụp từ ứng dụng chạy thật với dữ liệu mẫu, ngày 22/12/2026.
-Ảnh máy tính chụp ở chiều rộng 1440px, điện thoại 390px, máy tính bảng 820px.
-Một số ảnh chụp toàn bộ chiều dài trang (chi tiết sản phẩm, giỏ hàng,
-thanh toán, lịch sử đơn hàng) để thấy đủ chức năng trong một ảnh.
-Toàn bộ dữ liệu trong ảnh là dữ liệu mẫu: tài khoản demo, khách hàng demo,
-đơn hàng mẫu. Ảnh sản phẩm, banner, danh mục, combo và bài viết là ảnh minh họa
-cùng loại từ nguồn mở (Pexels, một ảnh Wikimedia Commons), không nhất thiết đúng
-model; nguồn và giấy phép từng ảnh ghi trong `../CREDITS.md`.
+20 ảnh chụp từ website chạy thật ngày 22/12/2026. Ảnh máy tính rộng 1440px, máy tính bảng 820px, điện thoại 390px. Các trang dài như chi tiết sản phẩm và giỏ hàng được chụp hết chiều dài trang cho dễ xem.
+
+Dữ liệu trong ảnh là dữ liệu mẫu. Ảnh sản phẩm lấy từ Pexels, một ảnh lấy từ Wikimedia Commons, nguồn từng ảnh ghi trong `../CREDITS.md`.
 
 | Ảnh | Chức năng | Kích thước |
 |---|---|---|
