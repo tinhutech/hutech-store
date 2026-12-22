@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e3a3a"/><stop offset="1" stop-color="#2ee6a8"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="624.0" cy="110.0" r="170.0" fill="#ffffff" opacity="0.14"/><circle cx="112.00000000000001" cy="440.0" r="130.0" fill="#ffffff" opacity="0.10"/><text x="50%" y="47%" font-family="Arial,sans-serif" font-size="120.0" font-weight="700" fill="#ffffff" text-anchor="middle">T1</text><text x="50%" y="62%" font-family="Arial,sans-serif" font-size="27.5" fill="#ffffff" opacity="0.92" text-anchor="middle">Góc công nghệ</text><text x="50%" y="90%" font-family="Arial,sans-serif" font-size="20.0" fill="#ffffff" opacity="0.65" text-anchor="middle">NexTech Store · ảnh minh họa demo</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+<rect width="800" height="500" fill="#F2F4F8"/>
+<rect x="0" y="0" width="800" height="10" fill="#0A2969"/>
+<rect x="56" y="64" width="56" height="7" fill="#D71920"/>
+<text x="56" y="210" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="700" fill="#0A2969">01</text>
+<text x="58" y="292" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="700" fill="#17233B">Tai nghe chống ồn</text>
+<text x="58" y="430" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#5B6B84">HUTECH STORE · ẢNH MINH HỌA DEMO</text>
+</svg>

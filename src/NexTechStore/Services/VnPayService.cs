@@ -53,7 +53,7 @@ public class VnPayService : IVnPayService
     // không phải khóa VNPay và không ghi cứng trong mã nguồn.
     private static readonly string DemoHashSecret =
         Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
-    private const string DemoTmnCode = "NEXTECHDEMO";
+    private const string DemoTmnCode = "HUTECHDEMO";
 
     public VnPayService(AppDbContext db, IOptions<VnPayOptions> options)
     {
@@ -166,6 +166,10 @@ public class VnPayService : IVnPayService
         var order = await _db.Orders.FirstOrDefaultAsync(o => o.PaymentTxnRef == txnRef)
             ?? await _db.Orders.FirstOrDefaultAsync(o => o.Code == txnRef);
         if (order is null)
+            return ("01", "Order not found", null);
+        // Chỉ đơn chọn thanh toán VNPay mới được callback đổi trạng thái thanh toán,
+        // tránh callback ký đúng nhưng áp nhầm cho đơn COD/VietQR.
+        if (order.PaymentMethod != "VNPay")
             return ("01", "Order not found", null);
         // 4. Số tiền callback phải khớp tổng tiền của đơn (đã nhân 100).
         var expectedAmount = (long)Math.Round(order.Total * 100);

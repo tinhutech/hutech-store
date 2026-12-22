@@ -7,11 +7,16 @@
         {
             var banner = Model.Banners[i];
             <div class="carousel-item @(i == 0 ? "active" : "")">
-                <img src="@banner.ImageUrl" alt="@banner.Title" />
-                <div class="carousel-caption">
-                    <h1>@banner.Title</h1>
-                    <p class="lead">@banner.Subtitle</p>
-                    <a class="btn btn-accent btn-lg" href="@banner.LinkUrl">Mua sắm ngay</a>
+                <div class="hero-slide">
+                    <div class="hero-copy">
+                        <div class="hero-no">@((i + 1).ToString("00")) / @Model.Banners.Count.ToString("00") · HUTECH STORE</div>
+                        <h1>@banner.Title</h1>
+                        <p>@banner.Subtitle</p>
+                        <a class="btn btn-accent btn-lg" href="@banner.LinkUrl">Mua sắm ngay</a>
+                    </div>
+                    <div class="hero-media">
+                        <img src="@banner.ImageUrl" alt="@banner.Title" />
+                    </div>
                 </div>
             </div>
         }
@@ -20,34 +25,36 @@
     <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Banner tiếp theo"><span class="carousel-control-next-icon"></span></button>
 </div>
 
-<div class="section-title"><h2>Danh mục sản phẩm</h2></div>
+<div class="section-title"><span class="section-no">01</span><h2>Danh mục sản phẩm</h2></div>
 <div class="row g-3">
+    @{ var catIndex = 0; }
     @foreach (var cat in Model.Categories)
     {
+        catIndex++;
         <div class="col-6 col-md-4 col-lg">
-            <a class="category-chip" href="/san-pham?categoryId=@cat.Id">@cat.Name</a>
+            <a class="category-chip" href="/san-pham?categoryId=@cat.Id"><span class="chip-no">@catIndex.ToString("00")</span><span>@cat.Name</span></a>
         </div>
     }
 </div>
 
-<div class="section-title"><h2>Sản phẩm nổi bật</h2><a href="/san-pham">Xem tất cả</a></div>
+<div class="section-title"><span class="section-no">02</span><h2>Sản phẩm nổi bật</h2><a href="/san-pham">Xem tất cả</a></div>
 <div class="row g-3">
     @foreach (var product in Model.Featured) { <partial name="_ProductCard" model="product" /> }
 </div>
 
-<div class="section-title"><h2>Bán chạy nhất</h2></div>
+<div class="section-title"><span class="section-no">03</span><h2>Bán chạy nhất</h2></div>
 <div class="row g-3">
     @foreach (var product in Model.BestSellers.Take(4)) { <partial name="_ProductCard" model="product" /> }
 </div>
 
-<div class="section-title"><h2>Sản phẩm mới</h2></div>
+<div class="section-title"><span class="section-no">04</span><h2>Sản phẩm mới</h2></div>
 <div class="row g-3">
     @foreach (var product in Model.Newest.Take(4)) { <partial name="_ProductCard" model="product" /> }
 </div>
 
 @if (Model.Combos.Any())
 {
-    <div class="section-title"><h2>Combo tiết kiệm</h2><a href="/combo">Xem tất cả combo</a></div>
+    <div class="section-title"><span class="section-no">05</span><h2>Combo tiết kiệm</h2><a href="/combo">Xem tất cả combo</a></div>
     <div class="row g-3">
         @foreach (var combo in Model.Combos)
         {
@@ -82,7 +89,7 @@
     </div>
 }
 
-<div class="section-title"><h2>Thương hiệu</h2></div>
+<div class="section-title"><span class="section-no">06</span><h2>Thương hiệu</h2></div>
 <div>
     @foreach (var brand in Model.Brands)
     {
@@ -90,7 +97,7 @@
     }
 </div>
 
-<div class="section-title"><h2>Góc công nghệ</h2><a href="/bai-viet">Xem tất cả bài viết</a></div>
+<div class="section-title"><span class="section-no">07</span><h2>Góc công nghệ</h2><a href="/bai-viet">Xem tất cả bài viết</a></div>
 <div class="row g-3">
     @foreach (var article in Model.Articles)
     {

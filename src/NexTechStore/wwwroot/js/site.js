@@ -1,4 +1,4 @@
-// NexTech Store - jQuery + Ajax theo chương trình môn học.
+// Hutech Store - jQuery + Ajax theo chương trình môn học.
 (function () {
     "use strict";
     var token = $('input[name="__RequestVerificationToken"]').first().val();
@@ -9,7 +9,13 @@
         clearTimeout(window.__toastTimer);
         window.__toastTimer = setTimeout(function () { $t.addClass("d-none"); }, 3200);
     }
-    window.NexTech = { money: money, toast: toast, token: token };
+    window.HutechStore = { money: money, toast: toast, token: token };
+    // Thoát ký tự khi đưa dữ liệu máy chủ vào thuộc tính HTML.
+    function esc(value) {
+        return String(value == null ? "" : value)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
 
     // Thêm vào giỏ bằng Ajax.
     $(document).on("click", ".add-to-cart", function () {
@@ -56,8 +62,8 @@
                 var $box = $("#searchSuggest");
                 if (!items.length) { $box.addClass("d-none").empty(); return; }
                 $box.html(items.map(function (p) {
-                    return '<a class="suggest-item" href="/san-pham/' + p.slug + '"><img src="' + p.imageUrl + '" alt="" />' +
-                        '<span class="flex-grow-1">' + $("<div>").text(p.name).html() + '</span><strong>' + money(p.price) + "</strong></a>";
+                    return '<a class="suggest-item" href="/san-pham/' + encodeURIComponent(p.slug) + '"><img src="' + esc(p.imageUrl) + '" alt="" />' +
+                        '<span class="flex-grow-1">' + esc(p.name) + '</span><strong>' + money(p.price) + "</strong></a>";
                 }).join("")).removeClass("d-none");
             });
         }, 220);
@@ -83,9 +89,9 @@
                     ? '<span class="discount-badge">-' + Math.round((1 - p.salePrice / p.price) * 100) + "%</span>" : "";
                 var oldPrice = p.salePrice && p.salePrice < p.price ? "<del>" + money(p.price) + "</del>" : "";
                 return '<div class="col-6 col-md-4 col-xl-3"><article class="product-card h-100">' +
-                    '<a href="/san-pham/' + p.slug + '" class="product-thumb"><img src="' + p.imageUrl + '" alt="" loading="lazy" />' + discount + "</a>" +
-                    '<div class="product-body"><div class="product-brand">' + $("<div>").text(p.brand).html() + "</div>" +
-                    '<h3><a href="/san-pham/' + p.slug + '">' + $("<div>").text(p.name).html() + "</a></h3>" +
+                    '<a href="/san-pham/' + encodeURIComponent(p.slug) + '" class="product-thumb"><img src="' + esc(p.imageUrl) + '" alt="" loading="lazy" />' + discount + "</a>" +
+                    '<div class="product-body"><div class="product-brand">' + esc(p.brand) + "</div>" +
+                    '<h3><a href="/san-pham/' + encodeURIComponent(p.slug) + '">' + esc(p.name) + "</a></h3>" +
                     '<div class="price-row"><strong>' + money(p.effectivePrice) + "</strong>" + oldPrice + "</div>" +
                     '<div class="stock">' + (p.stock > 0 ? "Còn " + p.stock + " sản phẩm" : "Hết hàng") + "</div>" +
                     '<button class="btn btn-accent w-100 add-to-cart" data-id="' + p.id + '"' + (p.stock <= 0 ? " disabled" : "") + ">Thêm vào giỏ</button>" +
@@ -103,17 +109,23 @@
 
     // Cập nhật giỏ hàng bằng Ajax.
     $(document).on("change", ".cart-qty", function () {
-        var id = $(this).data("id"), key = $(this).data("key"), qty = parseInt($(this).val(), 10) || 0, $row = $(this).closest("tr");
+        var $input = $(this), id = $input.data("id"), key = $input.data("key"),
+            qty = parseInt($input.val(), 10) || 0, $row = $input.closest("tr");
         $.ajax({
             url: "/Cart/Update", method: "POST",
             data: { productId: id, lineKey: key, quantity: qty, __RequestVerificationToken: token },
             success: function (res) {
                 $("#cartBadge").text(res.cartCount);
                 $("#cartSubtotal").text(money(res.subtotal));
-                if (qty <= 0) $row.remove();
-                else if (key && key.charAt(0) === "c") location.reload();
+                if (res.message) toast(res.message);
+                if (res.quantity <= 0) { location.reload(); return; }
+                $input.val(res.quantity);
+                if (key && key.charAt(0) === "c") location.reload();
                 else $row.find(".line-total").text(money(res.lineTotal));
-                if (res.cartCount === 0) location.reload();
+            },
+            error: function () {
+                toast("Không cập nhật được giỏ hàng, vui lòng thử lại.");
+                location.reload();
             }
         });
     });
@@ -125,9 +137,11 @@
             success: function (res) {
                 $("#cartBadge").text(res.cartCount);
                 $("#cartSubtotal").text(money(res.subtotal));
+                toast("Đã xóa sản phẩm khỏi giỏ hàng.");
                 $row.remove();
                 if (res.cartCount === 0) location.reload();
-            }
+            },
+            error: function () { toast("Không xóa được sản phẩm, vui lòng thử lại."); }
         });
     });
 
@@ -145,11 +159,34 @@
                     $("#discountValue").text("-" + money(res.discount));
                     $("#shippingValue").text(res.shippingFee === 0 ? "Miễn phí" : money(res.shippingFee));
                     $("#totalValue").text(money(res.total));
+                } else {
+                    // Mã không dùng được: bỏ dòng giảm giá và tính lại tổng,
+                    // không giữ số tiền của mã hợp lệ trước đó.
+                    $("#discountRow").addClass("d-none");
+                    $("#discountValue").text("0đ");
+                    $("#totalValue").text(money(res.total));
                 }
             },
             error: function () { toast("Không kiểm tra được mã giảm giá."); }
         });
     });
+
+    // Trang thanh toán tải lại sau lỗi biểu mẫu mà vẫn còn mã giảm giá:
+    // kiểm tra lại ngay để tổng tiền hiển thị khớp mã đang nhập.
+    if ($("#voucherCode").length && $("#voucherCode").val().trim()) {
+        $("#checkVoucherBtn").trigger("click");
+    }
+
+    // Bộ lọc sản phẩm trên điện thoại: khối gập mở bằng nút.
+    $("#filterToggle").on("click", function () {
+        var open = $("#filterBody").toggleClass("open").hasClass("open");
+        $(this).attr("aria-expanded", open ? "true" : "false");
+    });
+    // Nếu đang có bộ lọc áp dụng, mở sẵn khối lọc trên điện thoại.
+    if (location.search && $("#filterBody").length) {
+        $("#filterBody").addClass("open");
+        $("#filterToggle").attr("aria-expanded", "true");
+    }
 
     // Đăng ký nhận khuyến mãi bằng Ajax.
     $("#newsletterForm").on("submit", function (e) {

@@ -1,10 +1,12 @@
 @model ProductListViewModel
 @{ ViewData["Title"] = "Sản phẩm"; }
 
-<h1 class="h3 fw-bold mb-3">Sản phẩm <span class="text-muted fs-6">(@Model.Total sản phẩm)</span></h1>
+<div class="page-kicker">Danh mục</div>
+<h1 class="page-title">Sản phẩm <span class="text-muted fs-6">(@Model.Total sản phẩm)</span></h1>
 <div class="row g-4">
     <aside class="col-lg-3">
-        <form method="get" action="/san-pham" class="panel filter-panel">
+        <button type="button" class="btn btn-outline-primary filter-toggle" id="filterToggle" aria-expanded="false">Bộ lọc và sắp xếp</button>
+        <form method="get" action="/san-pham" class="panel filter-panel filter-body" id="filterBody">
             <h2 class="h6 fw-bold">Bộ lọc</h2>
             <label class="form-label mt-2">Từ khóa</label>
             <input name="search" value="@Model.Search" class="form-control" placeholder="Tên hoặc mã sản phẩm" />

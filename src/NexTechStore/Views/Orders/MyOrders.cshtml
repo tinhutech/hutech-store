@@ -9,17 +9,17 @@ else
 {
     <div class="panel table-responsive">
         <table class="table align-middle">
-            <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái đơn</th><th></th></tr></thead>
+            <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái đơn</th></tr></thead>
             <tbody>
             @foreach (var order in Model)
             {
                 <tr>
                     <td><strong>@order.Code</strong></td>
-                    <td>@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@order.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm")</td>
                     <td>@string.Join(", ", order.Details.Select(d => d.IsGift ? $"{d.ProductName} x{d.Quantity} (quà tặng)" : $"{d.ProductName} x{d.Quantity}"))</td>
                     <td>@order.Total.ToString("N0")đ</td>
-                    <td>@order.PaymentMethod</td>
-                    <td><span class="badge bg-primary">@order.Status</span></td>
+                    <td>@order.PaymentMethod<br /><span class="small text-muted">@order.PaymentStatusText</span></td>
+                    <td><span class="badge bg-primary">@order.StatusText</span></td>
                 </tr>
             }
             </tbody>

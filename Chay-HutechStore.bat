@@ -1,15 +1,18 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title NexTech Store - Do an Lap trinh web
+title Hutech Store - Do an Lap trinh web
 
 if not exist "src\NexTechStore\NexTechStore.csproj" (
     echo [LOI] Khong tim thay project.
-    echo Hay dat file nay vao thu muc NexTechStore, canh file NexTechStore.sln, roi chay lai.
+    echo Hay dat file nay o thu muc goc cua ma nguon, canh file NexTechStore.sln, roi chay lai.
     pause
     exit /b 1
 )
 
+echo Thu muc chay: %CD%
+echo Neu duong dan co dau tieng Viet hoac qua dai, hay giai nen ma nguon vao thu muc ngan khong dau, vi du C:\HutechStore, roi chay lai.
+echo.
 set "PATH=%PATH%;%ProgramFiles%\dotnet"
 dotnet --list-sdks 2>nul | findstr /b "10." >nul
 if errorlevel 1 (
@@ -34,7 +37,7 @@ if errorlevel 1 (
     )
 )
 
-echo Dang khoi dong NexTech Store...
+echo Dang khoi dong Hutech Store...
 echo Lan chay dau tien can tai goi va bien dich, co the mat vai phut.
 echo Trinh duyet se tu mo http://localhost:5000 khi web san sang.
 echo Muon dung web: bam Ctrl+C trong cua so nay.

@@ -10,7 +10,7 @@
         <tbody>
         @foreach (var item in Model)
         {
-            <tr><td>@item.Title</td><td>@item.Slug</td><td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td><td>@(item.IsActive ? "Có" : "Không")</td>
+            <tr><td>@item.Title</td><td>@item.Slug</td><td>@item.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</td><td>@(item.IsActive ? "Có" : "Không")</td>
                 <td class="text-nowrap">
                     <a class="btn btn-outline-primary btn-sm" href="/Admin/Articles/Edit/@item.Id">Sửa</a>
                     @if (User.IsInRole("Admin"))

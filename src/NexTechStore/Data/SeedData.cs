@@ -64,30 +64,30 @@ public static class SeedData
 
         var products = new List<Product>
         {
-            P("NT-P001","Điện thoại Galaxy A55 5G 8GB/256GB","galaxy-a55-5g",android,B("Samsung"),10990000,9490000,42,true,true,3,"Màn hình 6.6 inch 120Hz, camera 50MP, pin 5000mAh."),
-            P("NT-P002","Điện thoại Galaxy S24 8GB/256GB","galaxy-s24",android,B("Samsung"),22990000,19990000,18,true,false,20,"Máy cao cấp gọn nhẹ, camera zoom quang học, kháng nước IP68."),
-            P("NT-P003","iPhone 15 128GB","iphone-15-128gb",iphone,B("Apple"),22990000,20990000,25,true,false,15,"Chip A16, camera 48MP, cổng USB-C."),
-            P("NT-P004","iPhone 16 Pro 256GB","iphone-16-pro-256gb",iphone,B("Apple"),34990000,null,12,true,true,2,"Khung titan, camera 48MP, màn hình ProMotion 120Hz."),
-            P("NT-P005","Điện thoại Redmi Note 13 8GB/128GB","redmi-note-13",android,B("Xiaomi"),5990000,4990000,60,false,false,30,"Màn hình AMOLED, sạc nhanh 33W, giá dễ tiếp cận."),
-            P("NT-P006","Điện thoại Xiaomi 14T 12GB/256GB","xiaomi-14t",android,B("Xiaomi"),12990000,11490000,22,false,true,5,"Camera Leica, màn hình 144Hz, sạc nhanh 67W."),
-            P("NT-L001","Laptop ASUS Vivobook 15 i5/16GB/512GB","asus-vivobook-15",laptopOffice,B("ASUS"),15990000,14490000,15,true,false,25,"Laptop văn phòng mỏng nhẹ, màn hình 15.6 inch Full HD."),
-            P("NT-L002","Laptop ASUS TUF Gaming F15 i7/16GB/512GB","asus-tuf-f15",laptopGaming,B("ASUS"),24990000,22990000,9,true,false,18,"Card đồ họa rời, màn hình 144Hz cho chơi game và đồ họa."),
-            P("NT-L003","MacBook Air M2 8GB/256GB","macbook-air-m2",laptopOffice,B("Apple"),27990000,25490000,11,false,false,40,"Chip Apple M2, mỏng nhẹ, pin dùng cả ngày làm việc."),
-            P("NT-L004","Laptop Samsung Galaxy Book4 i5/16GB/512GB","galaxy-book4",laptopOffice,B("Samsung"),19990000,null,7,false,true,6,"Màn hình AMOLED, đồng bộ tốt với điện thoại Galaxy."),
-            P("NT-A001","Tai nghe Sony WH-1000XM5 chống ồn","sony-wh-1000xm5",earbuds,B("Sony"),8990000,7490000,30,true,false,22,"Chống ồn chủ động, pin 30 giờ, đeo êm cả ngày."),
-            P("NT-A002","Tai nghe AirPods Pro 2 USB-C","airpods-pro-2",earbuds,B("Apple"),6490000,5790000,35,true,false,12,"Chống ồn gấp đôi thế hệ trước, hộp sạc USB-C."),
-            P("NT-A003","Tai nghe Redmi Buds 5","redmi-buds-5",earbuds,B("Xiaomi"),1290000,990000,80,false,false,28,"Tai nghe không dây giá tốt, pin 38 giờ kèm hộp sạc."),
-            P("NT-A004","Loa JBL Flip 6 chống nước","jbl-flip-6",speaker,B("JBL"),3290000,2790000,26,false,false,16,"Loa di động chống nước IP67, pin 12 giờ."),
-            P("NT-A005","Loa Sony SRS-XE300","sony-srs-xe300",speaker,B("Sony"),4490000,null,14,false,true,4,"Âm thanh lan tỏa rộng, pin 24 giờ, kháng nước IP67."),
-            P("NT-K001","Sạc nhanh Anker 65W GaN 3 cổng","anker-65w-gan",charger,B("Anker"),890000,690000,120,true,false,10,"Sạc GaN nhỏ gọn, sạc cùng lúc laptop và điện thoại."),
-            P("NT-K002","Cáp sạc nhanh USB-C Anker 1.8m","cap-anker-usbc",charger,B("Anker"),290000,220000,200,false,false,35,"Cáp bọc dù bền, hỗ trợ sạc nhanh 100W."),
-            P("NT-K003","Pin dự phòng Xiaomi 20000mAh 22.5W","pin-du-phong-xiaomi-20000",charger,B("Xiaomi"),590000,450000,95,false,false,14,"Dung lượng lớn, sạc nhanh hai chiều qua USB-C."),
-            P("NT-K004","Ốp lưng chống sốc Galaxy A55","op-lung-galaxy-a55",caseCat,B("Samsung"),250000,180000,150,false,false,8,"Ốp trong suốt chống sốc, viền nâng bảo vệ camera."),
-            P("NT-K005","Kính cường lực iPhone 15","kinh-cuong-luc-iphone-15",caseCat,B("Apple"),190000,null,180,false,false,9,"Kính cường lực độ cứng 9H, dán dễ không bọt khí."),
-            P("NT-W001","Đồng hồ Galaxy Watch6 44mm","galaxy-watch6-44mm",watch,B("Samsung"),7990000,6490000,20,true,false,21,"Đo giấc ngủ và thành phần cơ thể, màn hình AMOLED."),
-            P("NT-W002","Apple Watch Series 9 45mm GPS","apple-watch-s9-45mm",watch,B("Apple"),10990000,9490000,16,false,false,17,"Màn hình sáng gấp đôi, thao tác chạm hai ngón tay."),
-            P("NT-W003","Vòng đeo tay Xiaomi Smart Band 8","xiaomi-band-8",watch,B("Xiaomi"),1090000,850000,70,false,true,7,"Theo dõi vận động và giấc ngủ, pin 16 ngày."),
-            P("NT-K006","Chuột không dây Logitech M331 Silent","logitech-m331",accessory,B("Logitech"),399000,320000,88,false,false,26,"Chuột yên tĩnh cho văn phòng, pin 24 tháng."),
+            P("HT-P001","Điện thoại Galaxy A55 5G 8GB/256GB","galaxy-a55-5g",android,B("Samsung"),10990000,9490000,42,true,true,3,"Màn hình 6.6 inch 120Hz, camera 50MP, pin 5000mAh."),
+            P("HT-P002","Điện thoại Galaxy S24 8GB/256GB","galaxy-s24",android,B("Samsung"),22990000,19990000,18,true,false,20,"Máy cao cấp gọn nhẹ, camera zoom quang học, kháng nước IP68."),
+            P("HT-P003","iPhone 15 128GB","iphone-15-128gb",iphone,B("Apple"),22990000,20990000,25,true,false,15,"Chip A16, camera 48MP, cổng USB-C."),
+            P("HT-P004","iPhone 16 Pro 256GB","iphone-16-pro-256gb",iphone,B("Apple"),34990000,null,12,true,true,2,"Khung titan, camera 48MP, màn hình ProMotion 120Hz."),
+            P("HT-P005","Điện thoại Redmi Note 13 8GB/128GB","redmi-note-13",android,B("Xiaomi"),5990000,4990000,60,false,false,30,"Màn hình AMOLED, sạc nhanh 33W, giá dễ tiếp cận."),
+            P("HT-P006","Điện thoại Xiaomi 14T 12GB/256GB","xiaomi-14t",android,B("Xiaomi"),12990000,11490000,22,false,true,5,"Camera Leica, màn hình 144Hz, sạc nhanh 67W."),
+            P("HT-L001","Laptop ASUS Vivobook 15 i5/16GB/512GB","asus-vivobook-15",laptopOffice,B("ASUS"),15990000,14490000,15,true,false,25,"Laptop văn phòng mỏng nhẹ, màn hình 15.6 inch Full HD."),
+            P("HT-L002","Laptop ASUS TUF Gaming F15 i7/16GB/512GB","asus-tuf-f15",laptopGaming,B("ASUS"),24990000,22990000,9,true,false,18,"Card đồ họa rời, màn hình 144Hz cho chơi game và đồ họa."),
+            P("HT-L003","MacBook Air M2 8GB/256GB","macbook-air-m2",laptopOffice,B("Apple"),27990000,25490000,11,false,false,40,"Chip Apple M2, mỏng nhẹ, pin dùng cả ngày làm việc."),
+            P("HT-L004","Laptop Samsung Galaxy Book4 i5/16GB/512GB","galaxy-book4",laptopOffice,B("Samsung"),19990000,null,7,false,true,6,"Màn hình AMOLED, đồng bộ tốt với điện thoại Galaxy."),
+            P("HT-A001","Tai nghe Sony WH-1000XM5 chống ồn","sony-wh-1000xm5",earbuds,B("Sony"),8990000,7490000,30,true,false,22,"Chống ồn chủ động, pin 30 giờ, đeo êm cả ngày."),
+            P("HT-A002","Tai nghe AirPods Pro 2 USB-C","airpods-pro-2",earbuds,B("Apple"),6490000,5790000,35,true,false,12,"Chống ồn gấp đôi thế hệ trước, hộp sạc USB-C."),
+            P("HT-A003","Tai nghe Redmi Buds 5","redmi-buds-5",earbuds,B("Xiaomi"),1290000,990000,80,false,false,28,"Tai nghe không dây giá tốt, pin 38 giờ kèm hộp sạc."),
+            P("HT-A004","Loa JBL Flip 6 chống nước","jbl-flip-6",speaker,B("JBL"),3290000,2790000,26,false,false,16,"Loa di động chống nước IP67, pin 12 giờ."),
+            P("HT-A005","Loa Sony SRS-XE300","sony-srs-xe300",speaker,B("Sony"),4490000,null,14,false,true,4,"Âm thanh lan tỏa rộng, pin 24 giờ, kháng nước IP67."),
+            P("HT-K001","Sạc nhanh Anker 65W GaN 3 cổng","anker-65w-gan",charger,B("Anker"),890000,690000,120,true,false,10,"Sạc GaN nhỏ gọn, sạc cùng lúc laptop và điện thoại."),
+            P("HT-K002","Cáp sạc nhanh USB-C Anker 1.8m","cap-anker-usbc",charger,B("Anker"),290000,220000,200,false,false,35,"Cáp bọc dù bền, hỗ trợ sạc nhanh 100W."),
+            P("HT-K003","Pin dự phòng Xiaomi 20000mAh 22.5W","pin-du-phong-xiaomi-20000",charger,B("Xiaomi"),590000,450000,95,false,false,14,"Dung lượng lớn, sạc nhanh hai chiều qua USB-C."),
+            P("HT-K004","Ốp lưng chống sốc Galaxy A55","op-lung-galaxy-a55",caseCat,B("Samsung"),250000,180000,150,false,false,8,"Ốp trong suốt chống sốc, viền nâng bảo vệ camera."),
+            P("HT-K005","Kính cường lực iPhone 15","kinh-cuong-luc-iphone-15",caseCat,B("Apple"),190000,null,180,false,false,9,"Kính cường lực độ cứng 9H, dán dễ không bọt khí."),
+            P("HT-W001","Đồng hồ Galaxy Watch6 44mm","galaxy-watch6-44mm",watch,B("Samsung"),7990000,6490000,20,true,false,21,"Đo giấc ngủ và thành phần cơ thể, màn hình AMOLED."),
+            P("HT-W002","Apple Watch Series 9 45mm GPS","apple-watch-s9-45mm",watch,B("Apple"),10990000,9490000,16,false,false,17,"Màn hình sáng gấp đôi, thao tác chạm hai ngón tay."),
+            P("HT-W003","Vòng đeo tay Xiaomi Smart Band 8","xiaomi-band-8",watch,B("Xiaomi"),1090000,850000,70,false,true,7,"Theo dõi vận động và giấc ngủ, pin 16 ngày."),
+            P("HT-K006","Chuột không dây Logitech M331 Silent","logitech-m331",accessory,B("Logitech"),399000,320000,88,false,false,26,"Chuột yên tĩnh cho văn phòng, pin 24 tháng."),
         };
         db.Products.AddRange(products);
         await db.SaveChangesAsync();
@@ -99,7 +99,7 @@ public static class SeedData
         db.Banners.AddRange(
             new Banner { Title = "Tuần lễ công nghệ", Subtitle = "Giảm tới 20% điện thoại và phụ kiện chọn lọc (dữ liệu demo)", ImageUrl = "/images/banners/banner-1.svg", LinkUrl = "/san-pham", SortOrder = 1 },
             new Banner { Title = "Âm thanh đỉnh cao", Subtitle = "Tai nghe chống ồn từ Sony, Apple, JBL", ImageUrl = "/images/banners/banner-2.svg", LinkUrl = "/san-pham?categoryId=" + audio.Id, SortOrder = 2 },
-            new Banner { Title = "Laptop cho học tập và làm việc", Subtitle = "Trả góp linh hoạt, giao nhanh trong ngày", ImageUrl = "/images/banners/banner-3.svg", LinkUrl = "/san-pham?categoryId=" + laptop.Id, SortOrder = 3 });
+            new Banner { Title = "Laptop cho học tập và làm việc", Subtitle = "Mẫu mã cho học tập và làm việc, dữ liệu demo", ImageUrl = "/images/banners/banner-3.svg", LinkUrl = "/san-pham?categoryId=" + laptop.Id, SortOrder = 3 });
 
         db.Articles.AddRange(
             new Article { Title = "Cách chọn tai nghe chống ồn phù hợp nhu cầu", Slug = "chon-tai-nghe-chong-on", Summary = "Ba tiêu chí quan trọng nhất khi chọn tai nghe chống ồn: độ kín, pin và cảm giác đeo.", Content = "Khi chọn tai nghe chống ồn, trước hết hãy xác định môi trường sử dụng chính. Văn phòng mở cần chống tiếng nói chuyện, đi máy bay cần chống tiếng ồn trầm đều. Tiếp theo là thời lượng pin thực tế và tốc độ sạc nhanh. Cuối cùng, cảm giác đeo quyết định bạn có dùng lâu được hay không, nên hãy đeo thử ít nhất mười phút nếu có điều kiện.", ImageUrl = "/images/articles/article-1.svg", CreatedAt = now.AddDays(-6) },
@@ -164,7 +164,7 @@ public static class SeedData
             var shipping = subtotal >= 500_000 ? 0 : 30_000;
             db.Orders.Add(new Order
             {
-                Code = $"NTDEMO{seq:000}", UserId = customer.Id, CustomerName = "Khách hàng demo",
+                Code = $"HTDEMO{seq:000}", UserId = customer.Id, CustomerName = "Khách hàng demo",
                 Email = "customer@nextech.local", Phone = "0900000000", Address = "Địa chỉ demo, TP. Hồ Chí Minh",
                 Subtotal = subtotal, ShippingFee = shipping, Total = subtotal + shipping,
                 PaymentMethod = "COD", Status = status, CreatedAt = now.AddDays(-daysAgo).AddHours(-seq),

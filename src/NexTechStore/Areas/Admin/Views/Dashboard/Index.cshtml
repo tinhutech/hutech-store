@@ -4,9 +4,9 @@
 <div class="row g-3">
     <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.TotalCustomers</div><div class="label">Tài khoản người dùng</div></div></div>
     <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.OrdersToday</div><div class="label">Đơn hàng hôm nay</div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.RevenueThisMonth.ToString("N0")đ</div><div class="label">Doanh thu tháng này (đơn hoàn thành)</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card accent"><div class="value">@Model.RevenueThisMonth.ToString("N0")đ</div><div class="label">Doanh thu tháng này (đơn hoàn thành)</div></div></div>
     <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.VisitsToday</div><div class="label">Lượt truy cập hôm nay</div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.PendingOrders</div><div class="label">Đơn chờ xác nhận</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card accent"><div class="value">@Model.PendingOrders</div><div class="label">Đơn chờ xác nhận</div></div></div>
     <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.ProcessingOrders</div><div class="label">Đơn đang xử lý và giao</div></div></div>
     <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.CompletedOrders</div><div class="label">Đơn hoàn thành</div></div></div>
     <div class="col-6 col-xl-3"><div class="stat-card"><div class="value">@Model.CancelledOrders</div><div class="label">Đơn đã hủy</div></div></div>
@@ -26,15 +26,14 @@
             <h2 class="h6 fw-bold">Đơn hàng gần nhất</h2>
             <div class="table-responsive">
                 <table class="table table-sm align-middle">
-                    <thead><tr><th>Mã đơn</th><th>Khách</th><th>Tổng</th><th>Trạng thái</th></tr></thead>
+                    <thead><tr><th>Mã đơn</th><th>Tổng</th><th>Trạng thái</th></tr></thead>
                     <tbody>
                     @foreach (var order in Model.RecentOrders)
                     {
                         <tr>
-                            <td><a href="/Admin/Orders/Details/@order.Id">@order.Code</a></td>
-                            <td>@order.CustomerName</td>
-                            <td>@order.Total.ToString("N0")đ</td>
-                            <td><span class="badge bg-primary">@order.Status</span></td>
+                            <td><a href="/Admin/Orders/Details/@order.Id">@order.Code</a><div class="small text-muted">@order.CustomerName</div></td>
+                            <td class="text-nowrap">@order.Total.ToString("N0")đ</td>
+                            <td><span class="badge bg-primary">@order.StatusText</span></td>
                         </tr>
                     }
                     </tbody>
@@ -51,9 +50,9 @@
             type: 'bar',
             data: {
                 labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueLabels)),
-                datasets: [{ label: 'Doanh thu (đồng)', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueValues)), backgroundColor: '#00b4a2', borderRadius: 6 }]
+                datasets: [{ label: 'Doanh thu (đồng)', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueValues)), backgroundColor: '#0A2969', hoverBackgroundColor: '#D71920', borderRadius: 0 }]
             },
-            options: { responsive: true, plugins: { legend: { display: false } } }
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: function (v) { return v.toLocaleString('vi-VN'); } } } } }
         });
     </script>
 }

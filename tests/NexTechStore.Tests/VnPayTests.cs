@@ -40,7 +40,7 @@ public class VnPayTests : IDisposable
     {
         var order = new Order
         {
-            Code = "NTTEST" + Random.Shared.Next(100000, 999999),
+            Code = "HTTEST" + Random.Shared.Next(100000, 999999),
             CustomerName = "Khách test", Email = "test@example.local",
             Phone = "0900000000", Address = "Địa chỉ test",
             Subtotal = total, Total = total, PaymentMethod = "VNPay"

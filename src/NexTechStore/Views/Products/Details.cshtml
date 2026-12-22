@@ -68,7 +68,7 @@
         <div class="border-bottom py-3">
             <strong>@review.UserName</strong>
             <span class="text-warning">@string.Concat(Enumerable.Repeat("★", review.Rating))@string.Concat(Enumerable.Repeat("☆", 5 - review.Rating))</span>
-            <span class="text-muted small">@review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+            <span class="text-muted small">@review.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</span>
             <p class="mb-0 mt-1">@review.Comment</p>
         </div>
     }

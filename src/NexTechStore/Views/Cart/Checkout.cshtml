@@ -1,6 +1,7 @@
 @model CheckoutViewModel
 @{ ViewData["Title"] = "Thanh toán"; }
-<h1 class="h3 fw-bold mb-3">Thanh toán</h1>
+<div class="page-kicker">Giỏ hàng · Bước cuối</div>
+<h1 class="page-title mb-3">Thanh toán</h1>
 <form asp-controller="Cart" asp-action="Checkout" method="post">
     <div class="row g-4">
         <div class="col-lg-7">
@@ -89,8 +90,8 @@
                 <hr />
                 <div class="d-flex justify-content-between"><span>Tạm tính</span><strong>@Model.Subtotal.ToString("N0")đ</strong></div>
                 <div id="discountRow" class="d-flex justify-content-between d-none"><span>Giảm giá</span><strong id="discountValue" class="text-success">0đ</strong></div>
-                <div class="d-flex justify-content-between"><span>Phí vận chuyển</span><strong id="shippingValue">@(Model.Subtotal >= 500000 ? "Miễn phí" : "30.000đ")</strong></div>
-                <div class="d-flex justify-content-between fs-5 mt-2"><span>Tổng thanh toán</span><strong id="totalValue" class="text-danger">@((Model.Subtotal + (Model.Subtotal >= 500000 ? 0 : 30000)).ToString("N0"))đ</strong></div>
+                <div class="d-flex justify-content-between"><span>Phí vận chuyển</span><strong id="shippingValue">@(PricingCalculator.ShippingFee(Model.Subtotal) == 0 ? "Miễn phí" : PricingCalculator.ShippingFee(Model.Subtotal).ToString("N0") + "đ")</strong></div>
+                <div class="d-flex justify-content-between fs-5 mt-2"><span>Tổng thanh toán</span><strong id="totalValue" class="text-danger">@(PricingCalculator.Total(Model.Subtotal, 0).ToString("N0"))đ</strong></div>
                 <button class="btn btn-accent btn-lg w-100 mt-3" type="submit">Đặt hàng</button>
                 <p class="small text-muted mt-2 mb-0">Giá cuối cùng được máy chủ tính lại khi đặt hàng, không phụ thuộc số liệu hiển thị trên trình duyệt.</p>
             </div>

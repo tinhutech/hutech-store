@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e3a3a"/><stop offset="1" stop-color="#2ee6a8"/></linearGradient></defs><rect width="1600" height="620" fill="url(#g)"/><circle cx="1248.0" cy="136.4" r="210.8" fill="#ffffff" opacity="0.14"/><circle cx="224.00000000000003" cy="545.6" r="161.20000000000002" fill="#ffffff" opacity="0.10"/><text x="50%" y="47%" font-family="Arial,sans-serif" font-size="148.79999999999998" font-weight="700" fill="#ffffff" text-anchor="middle">N1</text><text x="50%" y="62%" font-family="Arial,sans-serif" font-size="34.1" fill="#ffffff" opacity="0.92" text-anchor="middle">NexTech Store</text><text x="50%" y="90%" font-family="Arial,sans-serif" font-size="24.8" fill="#ffffff" opacity="0.65" text-anchor="middle">NexTech Store · ảnh minh họa demo</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<rect width="1600" height="1000" fill="#0A2969"/>
+<rect x="0" y="976" width="1600" height="24" fill="#D71920"/>
+<text x="1080" y="760" font-family="Arial,Helvetica,sans-serif" font-size="620" font-weight="700" fill="#12397E">01</text>
+<rect x="180" y="180" width="520" height="520" fill="none" stroke="#33508C" stroke-width="3"/>
+<rect x="260" y="260" width="360" height="360" fill="none" stroke="#D71920" stroke-width="3"/>
+<rect x="180" y="780" width="180" height="14" fill="#D71920"/>
+<rect x="180" y="830" width="420" height="8" fill="#33508C"/>
+<rect x="180" y="866" width="300" height="8" fill="#33508C"/>
+</svg>

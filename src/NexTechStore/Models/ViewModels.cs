@@ -54,7 +54,7 @@ public class LoginViewModel
     [Required(ErrorMessage = "Vui lòng nhập email"), EmailAddress(ErrorMessage = "Email chưa đúng định dạng")]
     public string Email { get; set; } = "";
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu"), DataType(DataType.Password)]
-    public string Password { get; set; } = "";
+    [Display(Name = "Mật khẩu")] public string Password { get; set; } = "";
     public bool RememberMe { get; set; }
     public string? ReturnUrl { get; set; }
 }
@@ -66,7 +66,7 @@ public class RegisterViewModel
     [Required(ErrorMessage = "Vui lòng nhập email"), EmailAddress(ErrorMessage = "Email chưa đúng định dạng")]
     public string Email { get; set; } = "";
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu"), DataType(DataType.Password), StringLength(100, MinimumLength = 6, ErrorMessage = "Mật khẩu tối thiểu 6 ký tự")]
-    public string Password { get; set; } = "";
+    [Display(Name = "Mật khẩu")] public string Password { get; set; } = "";
     [DataType(DataType.Password), Compare(nameof(Password), ErrorMessage = "Mật khẩu nhập lại chưa khớp")]
     [Display(Name = "Nhập lại mật khẩu")] public string ConfirmPassword { get; set; } = "";
 }

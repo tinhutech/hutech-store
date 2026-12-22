@@ -3,39 +3,42 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] - Quản trị NexTech Store</title>
+    <title>@ViewData["Title"] - Quản trị Hutech Store</title>
     <link rel="stylesheet" href="~/lib/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <div class="admin-shell">
         <aside class="admin-sidebar">
-            <a class="brand" href="/Admin">Nex<span>Tech</span> Admin</a>
-            <p class="small mt-1">@User.Identity?.Name</p>
-            <hr />
-            <nav class="admin-nav">
-            <a href="/Admin">Tổng quan</a>
-            <a href="/Admin/Orders">Đơn hàng</a>
-            <a href="/Admin/Products">Sản phẩm</a>
-            <a href="/Admin/Combos">Combo</a>
-            <a href="/Admin/Categories">Danh mục</a>
-            <a href="/Admin/Brands">Thương hiệu</a>
-            <a href="/Admin/Banners">Banner</a>
-            <a href="/Admin/Articles">Bài viết</a>
-            <a href="/Admin/Vouchers">Khuyến mãi và voucher</a>
-            @if (User.IsInRole("Admin")) { <a href="/Admin/Users">Người dùng và khách hàng</a> }
-            <a href="/Admin/Reports">Báo cáo thống kê</a>
+            <a class="brand brand-light" href="/Admin">
+                <span class="brand-mark" aria-hidden="true">H</span>
+                <span class="brand-text">HUTECH <span>STORE</span></span>
+            </a>
+            <p class="admin-user">Quản trị · @User.Identity?.Name</p>
+            <nav class="admin-nav" aria-label="Menu quản trị">
+                <a href="/Admin">Tổng quan</a>
+                <a href="/Admin/Orders">Đơn hàng</a>
+                <a href="/Admin/Products">Sản phẩm</a>
+                <a href="/Admin/Combos">Combo</a>
+                <a href="/Admin/Categories">Danh mục</a>
+                <a href="/Admin/Brands">Thương hiệu</a>
+                <a href="/Admin/Banners">Banner</a>
+                <a href="/Admin/Articles">Bài viết</a>
+                <a href="/Admin/Vouchers">Khuyến mãi và voucher</a>
+                @if (User.IsInRole("Admin")) { <a href="/Admin/Users">Người dùng và khách hàng</a> }
+                <a href="/Admin/Reports">Báo cáo thống kê</a>
             </nav>
-            <hr />
-            <a href="/">Về mặt tiền cửa hàng</a>
-            <a href="/swagger">Tài liệu API</a>
-            <form asp-controller="Account" asp-action="Logout" asp-area="" method="post" class="mt-2">
-                <button class="btn btn-outline-light btn-sm w-100" type="submit">Đăng xuất</button>
-            </form>
+            <div class="admin-side-foot">
+                <a href="/">Về mặt tiền cửa hàng</a>
+                <a href="/swagger">Tài liệu API</a>
+                <form asp-controller="Account" asp-action="Logout" asp-area="" method="post" class="mt-2">
+                    <button class="btn btn-outline-light btn-sm w-100" type="submit">Đăng xuất</button>
+                </form>
+            </div>
         </aside>
         <main class="admin-main">
-            @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
-            @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+            @if (TempData["Success"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+            @if (TempData["Error"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
             @RenderBody()
         </main>
     </div>
@@ -43,6 +46,17 @@
     <script src="~/lib/bootstrap.bundle.min.js"></script>
     <script src="~/lib/jquery.validate.min.js"></script>
     <script src="~/lib/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        // Đánh dấu mục menu quản trị đang mở theo đường dẫn hiện tại.
+        (function () {
+            var path = location.pathname.replace(/\/$/, "") || "/Admin";
+            document.querySelectorAll(".admin-nav a").forEach(function (a) {
+                var href = a.getAttribute("href");
+                if (path === href || (href !== "/Admin" && path.indexOf(href + "/") === 0))
+                    a.classList.add("active");
+            });
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

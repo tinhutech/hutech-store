@@ -39,7 +39,7 @@ public class ImageUploadService : IImageUploadService
             return (null, "File không phải ảnh JPG, PNG hoặc WebP hợp lệ.");
         stream.Position = 0;
 
-        var safeGroup = group is "products" or "banners" or "articles" ? group : "products";
+        var safeGroup = group is "products" or "banners" or "articles" or "combos" ? group : "products";
         var folder = Path.Combine(_env.WebRootPath, "uploads", safeGroup);
         Directory.CreateDirectory(folder);
         var fileName = $"{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}{extension}";

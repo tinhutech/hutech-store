@@ -52,11 +52,11 @@ public class AccountController : Controller
         var result = await _users.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
-            foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+            foreach (var error in result.Errors) ModelState.AddModelError("", IdentityErrorText(error));
             return View(model);
         }
         await _users.AddToRoleAsync(user, "Customer");
-        await _email.LogAsync(model.Email, "Chào mừng bạn đến NexTech Store",
+        await _email.LogAsync(model.Email, "Chào mừng bạn đến Hutech Store",
             $"Xin chào {model.FullName}, tài khoản của bạn đã được tạo thành công.");
         await _signIn.SignInAsync(user, isPersistent: false);
         TempData["Success"] = "Đăng ký tài khoản thành công.";
@@ -82,8 +82,22 @@ public class AccountController : Controller
     {
         var user = await _users.GetUserAsync(User);
         if (user is null) return NotFound();
-        user.FullName = fullName; user.PhoneNumber = phoneNumber; user.Address = address;
-        await _users.UpdateAsync(user);
+        fullName = (fullName ?? "").Trim();
+        if (fullName.Length == 0 || fullName.Length > 100
+            || (phoneNumber?.Length ?? 0) > 20 || (address?.Length ?? 0) > 300)
+        {
+            TempData["Error"] = "Thông tin chưa hợp lệ: họ tên bắt buộc, tối đa 100 ký tự; điện thoại tối đa 20 ký tự; địa chỉ tối đa 300 ký tự.";
+            return RedirectToAction(nameof(Profile));
+        }
+        user.FullName = fullName;
+        user.PhoneNumber = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim();
+        user.Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
+        var updateResult = await _users.UpdateAsync(user);
+        if (!updateResult.Succeeded)
+        {
+            TempData["Error"] = "Không cập nhật được thông tin tài khoản, vui lòng thử lại.";
+            return RedirectToAction(nameof(Profile));
+        }
         TempData["Success"] = "Đã cập nhật thông tin tài khoản.";
         return RedirectToAction(nameof(Profile));
     }
@@ -98,7 +112,7 @@ public class AccountController : Controller
         {
             var token = await _users.GeneratePasswordResetTokenAsync(user);
             var link = Url.Action(nameof(ResetPassword), "Account", new { email, token }, Request.Scheme);
-            await _email.LogAsync(email!, "Đặt lại mật khẩu NexTech Store",
+            await _email.LogAsync(email!, "Đặt lại mật khẩu Hutech Store",
                 $"Liên kết đặt lại mật khẩu (ghi nhật ký demo, chưa gửi email thật): {link}");
         }
         TempData["Success"] = "Nếu email tồn tại, hệ thống đã tạo yêu cầu đặt lại mật khẩu. Hệ thống ghi nhật ký, không gửi email thật theo phạm vi đồ án.";
@@ -119,4 +133,17 @@ public class AccountController : Controller
             ? "Đã đặt lại mật khẩu, vui lòng đăng nhập." : "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.";
         return RedirectToAction(nameof(Login));
     }
+
+    // Dịch lỗi Identity thường gặp sang tiếng Việt cho người dùng.
+    internal static string IdentityErrorText(IdentityError error) => error.Code switch
+    {
+        "DuplicateUserName" or "DuplicateEmail" => "Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.",
+        "InvalidEmail" => "Email chưa đúng định dạng.",
+        "PasswordTooShort" => "Mật khẩu tối thiểu 6 ký tự.",
+        "PasswordRequiresDigit" => "Mật khẩu cần có ít nhất một chữ số.",
+        "PasswordRequiresUpper" => "Mật khẩu cần có ít nhất một chữ hoa.",
+        "PasswordRequiresLower" => "Mật khẩu cần có ít nhất một chữ thường.",
+        "PasswordRequiresNonAlphanumeric" => "Mật khẩu cần có ít nhất một ký tự đặc biệt.",
+        _ => "Thông tin chưa hợp lệ, vui lòng kiểm tra lại."
+    };
 }

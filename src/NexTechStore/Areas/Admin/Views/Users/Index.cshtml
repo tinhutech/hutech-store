@@ -29,7 +29,7 @@
                     @if (locked) { <span class="badge bg-danger">Đã khóa</span> }
                     else { <span class="badge bg-success">Hoạt động</span> }
                 </td>
-                <td>@user.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                <td>@user.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</td>
                 <td>
                     <div class="d-flex gap-1 flex-wrap">
                         <a class="btn btn-outline-primary btn-sm" href="/Admin/Users/Edit/@user.Id">Sửa</a>

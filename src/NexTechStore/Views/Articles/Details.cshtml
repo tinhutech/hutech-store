@@ -5,8 +5,8 @@
 }
 <article class="panel">
     <h1 class="h3 fw-bold">@Model.Title</h1>
-    <p class="text-muted">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy") · Góc công nghệ NexTech Store</p>
-    <img src="@Model.ImageUrl" alt="@Model.Title" class="w-100 rounded mb-3" />
+    <p class="text-muted">@Model.CreatedAt.AddHours(7).ToString("dd/MM/yyyy") · Góc công nghệ Hutech Store</p>
+    <img src="@Model.ImageUrl" alt="@Model.Title" class="w-100 mb-3" />
     <p class="lead">@Model.Summary</p>
     <p>@Model.Content</p>
 </article>

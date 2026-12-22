@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using NexTechStore.Controllers;
 using NexTechStore.Data;
 using NexTechStore.Models;
 using NexTechStore.Services;
@@ -14,6 +15,11 @@ public abstract class AdminBaseController : Controller
 {
     protected readonly AppDbContext Db;
     protected AdminBaseController(AppDbContext db) => Db = db;
+
+    // Mốc ngày theo giờ Việt Nam (UTC+7) quy về UTC để so với CreatedAt lưu UTC.
+    // Tránh dashboard/báo cáo lệch ngày khi máy chủ chạy giờ UTC.
+    protected static DateTime VnTodayStartUtc()
+        => DateTime.UtcNow.AddHours(7).Date.AddHours(-7);
 }
 
 [Area("Admin"), Authorize(Roles = "Admin,Staff")]
@@ -23,8 +29,9 @@ public class DashboardController : AdminBaseController
 
     public async Task<IActionResult> Index()
     {
-        var today = DateTime.UtcNow.Date;
-        var monthStart = new DateTime(today.Year, today.Month, 1);
+        var today = VnTodayStartUtc();
+        var vnNow = DateTime.UtcNow.AddHours(7);
+        var monthStart = new DateTime(vnNow.Year, vnNow.Month, 1).AddHours(-7);
         var vm = new AdminDashboardViewModel
         {
             TotalCustomers = await Db.Users.CountAsync(),
@@ -70,9 +77,19 @@ public abstract class CrudController<T> : AdminBaseController where T : class
 
     public virtual async Task<IActionResult> Create() { await PrepareAsync(); return View(Activator.CreateInstance<T>()); }
 
+    // Trường chuỗi để trống trong form gửi về null; chuẩn hóa về chuỗi rỗng
+    // để không vi phạm cột NOT NULL trong cơ sở dữ liệu.
+    protected static void NormalizeStrings(T entity)
+    {
+        foreach (var prop in typeof(T).GetProperties()
+            .Where(pr => pr.PropertyType == typeof(string) && pr.CanWrite))
+            if (prop.GetValue(entity) is null) prop.SetValue(entity, "");
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public virtual async Task<IActionResult> Create(T entity)
     {
+        NormalizeStrings(entity);
         if (!ModelState.IsValid) { await PrepareAsync(); return View(entity); }
         Set.Add(entity);
         await Db.SaveChangesAsync();
@@ -92,6 +109,7 @@ public abstract class CrudController<T> : AdminBaseController where T : class
     public virtual async Task<IActionResult> Edit(int id, T entity)
     {
         if (GetId(entity) != id) return BadRequest();
+        NormalizeStrings(entity);
         if (!ModelState.IsValid) { await PrepareAsync(); return View(entity); }
         Db.Update(entity);
         await Db.SaveChangesAsync();
@@ -130,6 +148,7 @@ public abstract class ImageCrudController<T> : CrudController<T> where T : class
     [HttpPost, ValidateAntiForgeryToken]
     public virtual async Task<IActionResult> Create(T entity, IFormFile? imageFile)
     {
+        NormalizeStrings(entity);
         string? uploadedPath = null;
         if (imageFile is { Length: > 0 })
         {
@@ -137,6 +156,8 @@ public abstract class ImageCrudController<T> : CrudController<T> where T : class
             if (error is not null) ModelState.AddModelError("imageFile", error);
             else { uploadedPath = path; SetImageUrl(entity, path!); }
         }
+        if (string.IsNullOrWhiteSpace(GetImageUrl(entity)))
+            SetImageUrl(entity, "/images/products/placeholder.svg");
         if (!ModelState.IsValid) { _images.DeleteIfUploaded(uploadedPath); await PrepareAsync(); return View(entity); }
         Set.Add(entity);
         try { await Db.SaveChangesAsync(); }
@@ -149,6 +170,7 @@ public abstract class ImageCrudController<T> : CrudController<T> where T : class
     public virtual async Task<IActionResult> Edit(int id, T entity, IFormFile? imageFile)
     {
         if (GetId(entity) != id) return BadRequest();
+        NormalizeStrings(entity);
         var existing = await Set.FindAsync(id);
         if (existing is null) return NotFound();
         var oldImageUrl = GetImageUrl(existing);
@@ -160,6 +182,9 @@ public abstract class ImageCrudController<T> : CrudController<T> where T : class
             if (error is not null) ModelState.AddModelError("imageFile", error);
             else { uploadedPath = path; SetImageUrl(entity, path!); }
         }
+        if (string.IsNullOrWhiteSpace(GetImageUrl(entity)))
+            SetImageUrl(entity, string.IsNullOrWhiteSpace(oldImageUrl)
+                ? "/images/products/placeholder.svg" : oldImageUrl);
         if (!ModelState.IsValid) { _images.DeleteIfUploaded(uploadedPath); await PrepareAsync(); return View(entity); }
         Db.Update(entity);
         try { await Db.SaveChangesAsync(); }
@@ -181,6 +206,61 @@ public class CategoriesController : CrudController<Category>
     protected override int GetId(Category e) => e.Id;
     protected override async Task PrepareAsync()
         => ViewBag.Parents = new SelectList(await Db.Categories.Where(c => c.ParentId == null).ToListAsync(), "Id", "Name");
+
+    // Slug tự tạo từ tên nếu để trống, không trùng; danh mục cha phải là danh
+    // mục gốc, không tự làm cha của chính mình, danh mục đang có danh mục con
+    // thì không chuyển thành danh mục con (menu chỉ có hai cấp).
+    private async Task<bool> ValidateAsync(Category entity)
+    {
+        entity.Name = entity.Name.Trim();
+        entity.Slug = SlugHelper.ToSlug(string.IsNullOrWhiteSpace(entity.Slug) ? entity.Name : entity.Slug);
+        if (entity.Slug.Length == 0)
+            ModelState.AddModelError(nameof(Category.Slug), "Đường dẫn rút gọn không hợp lệ.");
+        else if (await Db.Categories.AnyAsync(c => c.Slug == entity.Slug && c.Id != entity.Id))
+            ModelState.AddModelError(nameof(Category.Slug), "Đường dẫn rút gọn đã được danh mục khác sử dụng.");
+        if (entity.ParentId is not null)
+        {
+            if (entity.Id > 0 && entity.ParentId == entity.Id)
+                ModelState.AddModelError(nameof(Category.ParentId), "Danh mục không thể là danh mục cha của chính nó.");
+            else if (!await Db.Categories.AnyAsync(c => c.Id == entity.ParentId && c.ParentId == null))
+                ModelState.AddModelError(nameof(Category.ParentId), "Danh mục cha phải là danh mục gốc.");
+            else if (entity.Id > 0 && await Db.Categories.AnyAsync(c => c.ParentId == entity.Id))
+                ModelState.AddModelError(nameof(Category.ParentId),
+                    "Danh mục đang có danh mục con nên không thể chuyển thành danh mục con.");
+        }
+        return ModelState.IsValid;
+    }
+
+    public override async Task<IActionResult> Create(Category entity)
+    {
+        if (!await ValidateAsync(entity)) { await PrepareAsync(); return View(entity); }
+        return await base.Create(entity);
+    }
+
+    public override async Task<IActionResult> Edit(int id, Category entity)
+    {
+        if (entity.Id != id) return BadRequest();
+        if (!await ValidateAsync(entity)) { await PrepareAsync(); return View(entity); }
+        return await base.Edit(id, entity);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
+    public override async Task<IActionResult> Delete(int id)
+    {
+        var category = await Db.Categories.FindAsync(id);
+        if (category is null) return NotFound();
+        if (await Db.Products.AnyAsync(p => p.CategoryId == id)
+            || await Db.Categories.AnyAsync(c => c.ParentId == id))
+        {
+            TempData["Error"] = "Không xóa được danh mục vì đang có sản phẩm hoặc danh mục con. "
+                + "Hãy chuyển sản phẩm sang danh mục khác hoặc bỏ chọn mục Đang hiển thị để ẩn danh mục.";
+            return RedirectToAction(nameof(Index), new { area = "Admin" });
+        }
+        Db.Categories.Remove(category);
+        await Db.SaveChangesAsync();
+        TempData["Success"] = "Đã xóa danh mục.";
+        return RedirectToAction(nameof(Index), new { area = "Admin" });
+    }
 }
 
 public class BrandsController : CrudController<Brand>
@@ -188,11 +268,54 @@ public class BrandsController : CrudController<Brand>
     public BrandsController(AppDbContext db) : base(db) { }
     protected override DbSet<Brand> Set => Db.Brands;
     protected override int GetId(Brand e) => e.Id;
+
+    private async Task<bool> ValidateAsync(Brand entity)
+    {
+        entity.Name = entity.Name.Trim();
+        entity.Slug = SlugHelper.ToSlug(string.IsNullOrWhiteSpace(entity.Slug) ? entity.Name : entity.Slug);
+        if (entity.Slug.Length == 0)
+            ModelState.AddModelError(nameof(Brand.Slug), "Đường dẫn rút gọn không hợp lệ.");
+        else if (await Db.Brands.AnyAsync(b => b.Slug == entity.Slug && b.Id != entity.Id))
+            ModelState.AddModelError(nameof(Brand.Slug), "Đường dẫn rút gọn đã được thương hiệu khác sử dụng.");
+        return ModelState.IsValid;
+    }
+
+    public override async Task<IActionResult> Create(Brand entity)
+    {
+        if (!await ValidateAsync(entity)) return View(entity);
+        return await base.Create(entity);
+    }
+
+    public override async Task<IActionResult> Edit(int id, Brand entity)
+    {
+        if (entity.Id != id) return BadRequest();
+        if (!await ValidateAsync(entity)) return View(entity);
+        return await base.Edit(id, entity);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
+    public override async Task<IActionResult> Delete(int id)
+    {
+        var brand = await Db.Brands.FindAsync(id);
+        if (brand is null) return NotFound();
+        if (await Db.Products.AnyAsync(p => p.BrandId == id))
+        {
+            TempData["Error"] = "Không xóa được thương hiệu vì đang có sản phẩm thuộc thương hiệu này. "
+                + "Hãy chuyển sản phẩm sang thương hiệu khác hoặc ẩn thương hiệu.";
+            return RedirectToAction(nameof(Index), new { area = "Admin" });
+        }
+        Db.Brands.Remove(brand);
+        await Db.SaveChangesAsync();
+        TempData["Success"] = "Đã xóa thương hiệu.";
+        return RedirectToAction(nameof(Index), new { area = "Admin" });
+    }
 }
 
 public class ProductsController : ImageCrudController<Product>
 {
-    public ProductsController(AppDbContext db, IImageUploadService images) : base(db, images) { }
+    private readonly IImageUploadService _productImages;
+    public ProductsController(AppDbContext db, IImageUploadService images) : base(db, images)
+        => _productImages = images;
     protected override string ImageGroup => "products";
     protected override string GetImageUrl(Product e) => e.ImageUrl;
     protected override void SetImageUrl(Product e, string imageUrl) => e.ImageUrl = imageUrl;
@@ -228,15 +351,44 @@ public class ProductsController : ImageCrudController<Product>
         return true;
     }
 
+    // Slug và SKU không trùng (có chỉ mục duy nhất trong cơ sở dữ liệu, trùng
+    // phải báo lỗi trên form thay vì lỗi máy chủ); giá khuyến mãi phải nhỏ hơn
+    // giá gốc; ngày tạo giữ nguyên khi sửa, không nhận từ form.
+    private async Task<bool> ValidateProductAsync(Product entity)
+    {
+        entity.Name = entity.Name.Trim();
+        entity.Sku = entity.Sku.Trim();
+        entity.Slug = SlugHelper.ToSlug(string.IsNullOrWhiteSpace(entity.Slug) ? entity.Name : entity.Slug);
+        if (entity.Slug.Length == 0)
+            ModelState.AddModelError(nameof(Product.Slug), "Đường dẫn rút gọn không hợp lệ.");
+        else if (await Db.Products.AnyAsync(p => p.Slug == entity.Slug && p.Id != entity.Id))
+            ModelState.AddModelError(nameof(Product.Slug), "Đường dẫn rút gọn đã được sản phẩm khác sử dụng.");
+        if (await Db.Products.AnyAsync(p => p.Sku == entity.Sku && p.Id != entity.Id))
+            ModelState.AddModelError(nameof(Product.Sku), "Mã SKU đã được sản phẩm khác sử dụng.");
+        if (entity.SalePrice is not null && (entity.SalePrice <= 0 || entity.SalePrice >= entity.Price))
+            ModelState.AddModelError(nameof(Product.SalePrice),
+                "Giá khuyến mãi phải lớn hơn 0 và nhỏ hơn giá gốc, hoặc để trống nếu không giảm giá.");
+        if (!await Db.Categories.AnyAsync(c => c.Id == entity.CategoryId))
+            ModelState.AddModelError(nameof(Product.CategoryId), "Danh mục không tồn tại.");
+        if (!await Db.Brands.AnyAsync(b => b.Id == entity.BrandId))
+            ModelState.AddModelError(nameof(Product.BrandId), "Thương hiệu không tồn tại.");
+        return await ValidateGiftAsync(entity) && ModelState.IsValid;
+    }
+
     public override async Task<IActionResult> Create(Product entity, IFormFile? imageFile)
     {
-        if (!await ValidateGiftAsync(entity)) { await PrepareAsync(); return View(entity); }
+        entity.CreatedAt = DateTime.UtcNow;
+        if (!await ValidateProductAsync(entity)) { await PrepareAsync(); return View(entity); }
         return await base.Create(entity, imageFile);
     }
 
     public override async Task<IActionResult> Edit(int id, Product entity, IFormFile? imageFile)
     {
-        if (!await ValidateGiftAsync(entity)) { await PrepareAsync(); return View(entity); }
+        if (entity.Id != id) return BadRequest();
+        var existing = await Db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        if (existing is null) return NotFound();
+        entity.CreatedAt = existing.CreatedAt;
+        if (!await ValidateProductAsync(entity)) { await PrepareAsync(); return View(entity); }
         return await base.Edit(id, entity, imageFile);
     }
 
@@ -260,6 +412,7 @@ public class ProductsController : ImageCrudController<Product>
         }
         Db.Products.Remove(product);
         await Db.SaveChangesAsync();
+        _productImages.DeleteIfUploaded(product.ImageUrl);
         TempData["Success"] = "Đã xóa sản phẩm.";
         return RedirectToAction(nameof(Index), new { area = "Admin" });
     }
@@ -274,22 +427,103 @@ public class ProductsController : ImageCrudController<Product>
 
 public class BannersController : ImageCrudController<Banner>
 {
-    public BannersController(AppDbContext db, IImageUploadService images) : base(db, images) { }
+    private readonly IImageUploadService _bannerImages;
+    public BannersController(AppDbContext db, IImageUploadService images) : base(db, images)
+        => _bannerImages = images;
     protected override string ImageGroup => "banners";
     protected override string GetImageUrl(Banner e) => e.ImageUrl;
     protected override void SetImageUrl(Banner e, string imageUrl) => e.ImageUrl = imageUrl;
     protected override DbSet<Banner> Set => Db.Banners;
     protected override int GetId(Banner e) => e.Id;
+
+    private bool ValidateBanner(Banner entity)
+    {
+        entity.Title = entity.Title.Trim();
+        entity.LinkUrl = string.IsNullOrWhiteSpace(entity.LinkUrl) ? "/san-pham" : entity.LinkUrl.Trim();
+        // Chỉ nhận đường dẫn nội bộ hoặc địa chỉ http/https, chặn javascript: và data:
+        if (!entity.LinkUrl.StartsWith("/") && !entity.LinkUrl.StartsWith("https://")
+            && !entity.LinkUrl.StartsWith("http://"))
+            ModelState.AddModelError(nameof(Banner.LinkUrl),
+                "Liên kết banner phải là đường dẫn trong website (bắt đầu bằng /) hoặc địa chỉ http/https.");
+        return ModelState.IsValid;
+    }
+
+    public override async Task<IActionResult> Create(Banner entity, IFormFile? imageFile)
+    {
+        if (!ValidateBanner(entity)) return View(entity);
+        return await base.Create(entity, imageFile);
+    }
+
+    public override async Task<IActionResult> Edit(int id, Banner entity, IFormFile? imageFile)
+    {
+        if (entity.Id != id) return BadRequest();
+        if (!ValidateBanner(entity)) return View(entity);
+        return await base.Edit(id, entity, imageFile);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
+    public override async Task<IActionResult> Delete(int id)
+    {
+        var banner = await Db.Banners.FindAsync(id);
+        if (banner is null) return NotFound();
+        Db.Banners.Remove(banner);
+        await Db.SaveChangesAsync();
+        _bannerImages.DeleteIfUploaded(banner.ImageUrl);
+        TempData["Success"] = "Đã xóa banner.";
+        return RedirectToAction(nameof(Index), new { area = "Admin" });
+    }
 }
 
 public class ArticlesController : ImageCrudController<Article>
 {
-    public ArticlesController(AppDbContext db, IImageUploadService images) : base(db, images) { }
+    private readonly IImageUploadService _articleImages;
+    public ArticlesController(AppDbContext db, IImageUploadService images) : base(db, images)
+        => _articleImages = images;
     protected override string ImageGroup => "articles";
     protected override string GetImageUrl(Article e) => e.ImageUrl;
     protected override void SetImageUrl(Article e, string imageUrl) => e.ImageUrl = imageUrl;
     protected override DbSet<Article> Set => Db.Articles;
     protected override int GetId(Article e) => e.Id;
+
+    private async Task<bool> ValidateArticleAsync(Article entity)
+    {
+        entity.Title = entity.Title.Trim();
+        entity.Slug = SlugHelper.ToSlug(string.IsNullOrWhiteSpace(entity.Slug) ? entity.Title : entity.Slug);
+        if (entity.Slug.Length == 0)
+            ModelState.AddModelError(nameof(Article.Slug), "Đường dẫn rút gọn không hợp lệ.");
+        else if (await Db.Articles.AnyAsync(a => a.Slug == entity.Slug && a.Id != entity.Id))
+            ModelState.AddModelError(nameof(Article.Slug), "Đường dẫn rút gọn đã được bài viết khác sử dụng.");
+        return ModelState.IsValid;
+    }
+
+    public override async Task<IActionResult> Create(Article entity, IFormFile? imageFile)
+    {
+        entity.CreatedAt = DateTime.UtcNow;
+        if (!await ValidateArticleAsync(entity)) return View(entity);
+        return await base.Create(entity, imageFile);
+    }
+
+    public override async Task<IActionResult> Edit(int id, Article entity, IFormFile? imageFile)
+    {
+        if (entity.Id != id) return BadRequest();
+        var existing = await Db.Articles.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id);
+        if (existing is null) return NotFound();
+        entity.CreatedAt = existing.CreatedAt;
+        if (!await ValidateArticleAsync(entity)) return View(entity);
+        return await base.Edit(id, entity, imageFile);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
+    public override async Task<IActionResult> Delete(int id)
+    {
+        var article = await Db.Articles.FindAsync(id);
+        if (article is null) return NotFound();
+        Db.Articles.Remove(article);
+        await Db.SaveChangesAsync();
+        _articleImages.DeleteIfUploaded(article.ImageUrl);
+        TempData["Success"] = "Đã xóa bài viết.";
+        return RedirectToAction(nameof(Index), new { area = "Admin" });
+    }
 }
 
 public class VouchersController : CrudController<Voucher>
@@ -297,6 +531,65 @@ public class VouchersController : CrudController<Voucher>
     public VouchersController(AppDbContext db) : base(db) { }
     protected override DbSet<Voucher> Set => Db.Vouchers;
     protected override int GetId(Voucher e) => e.Id;
+
+    // Mã viết hoa không khoảng trắng, không trùng; giá trị và thời gian hợp lệ.
+    // Thời gian nhập trên form hiểu theo giờ Việt Nam, lưu về UTC để so sánh.
+    // Số lượt đã dùng lấy từ cơ sở dữ liệu, không nhận từ form.
+    private async Task<bool> ValidateVoucherAsync(Voucher entity)
+    {
+        entity.Code = (entity.Code ?? "").Trim().ToUpperInvariant();
+        if (entity.Code.Length == 0 || entity.Code.Any(char.IsWhiteSpace))
+            ModelState.AddModelError(nameof(Voucher.Code), "Mã giảm giá không được chứa khoảng trắng.");
+        else if (await Db.Vouchers.AnyAsync(v => v.Code == entity.Code && v.Id != entity.Id))
+            ModelState.AddModelError(nameof(Voucher.Code), "Mã giảm giá này đã tồn tại.");
+        if (entity.Value <= 0)
+            ModelState.AddModelError(nameof(Voucher.Value), "Giá trị giảm phải lớn hơn 0.");
+        if (entity.DiscountType == DiscountType.Percent && entity.Value > 100)
+            ModelState.AddModelError(nameof(Voucher.Value), "Giảm theo phần trăm không được vượt quá 100%.");
+        if (entity.MinOrderAmount < 0)
+            ModelState.AddModelError(nameof(Voucher.MinOrderAmount), "Giá trị đơn tối thiểu không được âm.");
+        if (entity.MaxDiscountAmount is < 0)
+            ModelState.AddModelError(nameof(Voucher.MaxDiscountAmount), "Giảm tối đa không được âm.");
+        if (entity.UsageLimit < 1)
+            ModelState.AddModelError(nameof(Voucher.UsageLimit), "Giới hạn lượt dùng tối thiểu là 1.");
+        if (entity.EndAt <= entity.StartAt)
+            ModelState.AddModelError(nameof(Voucher.EndAt), "Thời điểm kết thúc phải sau thời điểm bắt đầu.");
+        return ModelState.IsValid;
+    }
+
+    public override async Task<IActionResult> Edit(int id)
+    {
+        var voucher = await Db.Vouchers.FindAsync(id);
+        if (voucher is null) return NotFound();
+        // Hiển thị theo giờ Việt Nam trên form.
+        voucher.StartAt = voucher.StartAt.AddHours(7);
+        voucher.EndAt = voucher.EndAt.AddHours(7);
+        return View(voucher);
+    }
+
+    public override async Task<IActionResult> Create(Voucher entity)
+    {
+        entity.UsedCount = 0;
+        if (!await ValidateVoucherAsync(entity)) return View(entity);
+        entity.StartAt = DateTime.SpecifyKind(entity.StartAt, DateTimeKind.Unspecified).AddHours(-7);
+        entity.EndAt = DateTime.SpecifyKind(entity.EndAt, DateTimeKind.Unspecified).AddHours(-7);
+        return await base.Create(entity);
+    }
+
+    public override async Task<IActionResult> Edit(int id, Voucher entity)
+    {
+        if (entity.Id != id) return BadRequest();
+        var existing = await Db.Vouchers.AsNoTracking().FirstOrDefaultAsync(v => v.Id == id);
+        if (existing is null) return NotFound();
+        entity.UsedCount = existing.UsedCount;
+        // Form hiển thị giờ Việt Nam: quy đổi ngược lại trước khi kiểm tra/lưu.
+        // Giá trị gửi về đã là giờ Việt Nam do người dùng nhập, giữ nguyên để
+        // kiểm tra rồi trừ 7 giờ khi lưu.
+        if (!await ValidateVoucherAsync(entity)) return View(entity);
+        entity.StartAt = DateTime.SpecifyKind(entity.StartAt, DateTimeKind.Unspecified).AddHours(-7);
+        entity.EndAt = DateTime.SpecifyKind(entity.EndAt, DateTimeKind.Unspecified).AddHours(-7);
+        return await base.Edit(id, entity);
+    }
 }
 
 [Area("Admin"), Authorize(Roles = "Admin,Staff")]
@@ -325,6 +618,7 @@ public class OrdersController : AdminBaseController
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateStatus(int id, OrderStatus status)
     {
+        if (!Enum.IsDefined(status)) return BadRequest();
         var order = await Db.Orders.Include(o => o.Details).ThenInclude(d => d.Components)
             .FirstOrDefaultAsync(o => o.Id == id);
         if (order is null) return NotFound();
@@ -346,14 +640,31 @@ public class OrdersController : AdminBaseController
                 if (product is not null) product.Stock += quantity;
             }
         if (order.Status == OrderStatus.Cancelled && status != OrderStatus.Cancelled)
+        {
+            // Mở lại đơn đã hủy phải trừ tồn kho trở lại; không đủ hàng thì giữ
+            // nguyên trạng thái hủy và báo rõ, không âm thầm đưa tồn kho về 0.
             foreach (var (productId, quantity) in units)
             {
                 var product = await Db.Products.FindAsync(productId);
-                if (product is not null) product.Stock = Math.Max(0, product.Stock - quantity);
+                if (product is null || product.Stock < quantity)
+                {
+                    TempData["Error"] = $"Không mở lại được đơn {order.Code} vì sản phẩm "
+                        + $"{product?.Name ?? "#" + productId} không đủ tồn kho "
+                        + $"(còn {product?.Stock ?? 0}, cần {quantity}). Đơn vẫn ở trạng thái đã hủy.";
+                    return RedirectToAction(nameof(Details), new { area = "Admin", id });
+                }
             }
+            foreach (var (productId, quantity) in units)
+                (await Db.Products.FindAsync(productId))!.Stock -= quantity;
+        }
+        var cancellingPaidOrder = order.Status != OrderStatus.Cancelled
+            && status == OrderStatus.Cancelled && order.PaymentStatus == PaymentStatus.Paid;
         order.Status = status;
         await Db.SaveChangesAsync();
-        TempData["Success"] = $"Đã cập nhật đơn {order.Code}.";
+        TempData["Success"] = $"Đã cập nhật đơn {order.Code}."
+            + (cancellingPaidOrder
+                ? " Đơn này đã thanh toán trực tuyến, cần hoàn tiền cho khách ngoài hệ thống; trạng thái thanh toán vẫn ghi Đã thanh toán để đối soát."
+                : "");
         return RedirectToAction(nameof(Details), new { area = "Admin", id });
     }
 }
@@ -382,7 +693,11 @@ public class CombosController : AdminBaseController
 
     private async Task<ComboFormViewModel> BuildFormAsync(Combo? combo)
     {
-        var products = await Db.Products.Where(p => p.IsActive).OrderBy(p => p.Name).ToListAsync();
+        // Gồm cả thành phần hiện tại đã ngừng kinh doanh để sửa combo không âm
+        // thầm làm mất thành phần; mặt tiền vẫn chặn mua combo có thành phần ẩn.
+        var chosenIds = combo?.Items.Select(i => i.ProductId).ToList() ?? new List<int>();
+        var products = await Db.Products
+            .Where(p => p.IsActive || chosenIds.Contains(p.Id)).OrderBy(p => p.Name).ToListAsync();
         var chosen = combo?.Items.ToDictionary(i => i.ProductId, i => i.Quantity)
             ?? new Dictionary<int, int>();
         return new ComboFormViewModel
@@ -407,8 +722,10 @@ public class CombosController : AdminBaseController
     // Giữ lại lựa chọn người dùng đã nhập khi form có lỗi, đồng thời nạp tên và giá sản phẩm.
     private async Task RefreshItemInfoAsync(ComboFormViewModel model)
     {
-        var products = await Db.Products.Where(p => p.IsActive).OrderBy(p => p.Name).ToListAsync();
-        var submitted = model.Items.ToDictionary(i => i.ProductId);
+        var submittedIds = model.Items.Select(i => i.ProductId).Distinct().ToList();
+        var products = await Db.Products
+            .Where(p => p.IsActive || submittedIds.Contains(p.Id)).OrderBy(p => p.Name).ToListAsync();
+        var submitted = model.Items.GroupBy(i => i.ProductId).ToDictionary(g => g.Key, g => g.First());
         model.Items = products.Select(p =>
         {
             var item = submitted.GetValueOrDefault(p.Id) ?? new ComboItemForm { ProductId = p.Id };
@@ -421,7 +738,9 @@ public class CombosController : AdminBaseController
 
     private async Task<bool> ValidateFormAsync(ComboFormViewModel model)
     {
-        var selected = model.Items.Where(i => i.Selected).ToList();
+        var selected = model.Items.Where(i => i.Selected)
+            .GroupBy(i => i.ProductId).Select(g => g.First()).ToList();
+        model.Items = model.Items.GroupBy(i => i.ProductId).Select(g => g.First()).ToList();
         if (selected.Count < 2)
             ModelState.AddModelError("", "Combo cần ít nhất 2 sản phẩm thành phần.");
         if (selected.Any(i => i.Quantity < 1 || i.Quantity > 100))
@@ -599,7 +918,7 @@ public class UsersController : AdminBaseController
         var result = await _users.CreateAsync(user, model.Password!);
         if (!result.Succeeded)
         {
-            foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+            foreach (var error in result.Errors) ModelState.AddModelError("", AccountController.IdentityErrorText(error));
             return View(model);
         }
         await _users.AddToRoleAsync(user, model.Role);
@@ -646,7 +965,7 @@ public class UsersController : AdminBaseController
             var emailResult = await _users.SetEmailAsync(user, newEmail);
             if (!emailResult.Succeeded)
             {
-                foreach (var error in emailResult.Errors) ModelState.AddModelError("", error.Description);
+                foreach (var error in emailResult.Errors) ModelState.AddModelError("", AccountController.IdentityErrorText(error));
                 return View(model);
             }
             await _users.SetUserNameAsync(user, newEmail);
@@ -655,7 +974,7 @@ public class UsersController : AdminBaseController
         var updateResult = await _users.UpdateAsync(user);
         if (!updateResult.Succeeded)
         {
-            foreach (var error in updateResult.Errors) ModelState.AddModelError("", error.Description);
+            foreach (var error in updateResult.Errors) ModelState.AddModelError("", AccountController.IdentityErrorText(error));
             return View(model);
         }
         if (roleChanged)
@@ -760,10 +1079,15 @@ public class ReportsController : AdminBaseController
 
     public async Task<IActionResult> Index(DateTime? from, DateTime? to)
     {
-        var start = (from ?? DateTime.UtcNow.Date.AddDays(-30)).Date;
-        var end = (to ?? DateTime.UtcNow.Date).Date.AddDays(1);
-        ViewBag.From = start.ToString("yyyy-MM-dd");
-        ViewBag.To = end.AddDays(-1).ToString("yyyy-MM-dd");
+        // Ngày nhập trên form hiểu theo giờ Việt Nam, quy về UTC để lọc đơn.
+        var vnToday = DateTime.UtcNow.AddHours(7).Date;
+        var fromDate = (from ?? vnToday.AddDays(-30)).Date;
+        var toDate = (to ?? vnToday).Date;
+        if (toDate < fromDate) (fromDate, toDate) = (toDate, fromDate);
+        var start = fromDate.AddHours(-7);
+        var end = toDate.AddDays(1).AddHours(-7);
+        ViewBag.From = fromDate.ToString("yyyy-MM-dd");
+        ViewBag.To = toDate.ToString("yyyy-MM-dd");
         ViewBag.Revenue = await Db.Orders
             .Where(o => o.Status == OrderStatus.Completed && o.CreatedAt >= start && o.CreatedAt < end)
             .SumAsync(o => o.Total);

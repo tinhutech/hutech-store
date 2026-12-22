@@ -76,14 +76,18 @@ public class ProductsController : Controller
     [HttpPost, Authorize, ValidateAntiForgeryToken]
     public async Task<IActionResult> AddReview(ReviewViewModel model)
     {
-        var product = await _db.Products.FindAsync(model.ProductId);
+        var product = await _db.Products.FirstOrDefaultAsync(p => p.Id == model.ProductId && p.IsActive);
         if (product is null) return NotFound();
         if (!ModelState.IsValid) { TempData["Error"] = "Nhận xét chưa hợp lệ, vui lòng kiểm tra lại."; return Redirect($"/san-pham/{product.Slug}"); }
+        // Hiển thị họ tên người đánh giá, không hiển thị email đăng nhập ra mặt tiền.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var fullName = await _db.Users.Where(u => u.Id == userId)
+            .Select(u => u.FullName).FirstOrDefaultAsync();
         _db.Reviews.Add(new Review
         {
-            ProductId = model.ProductId, Rating = model.Rating, Comment = model.Comment,
-            UserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
-            UserName = User.Identity?.Name ?? "Khách hàng"
+            ProductId = model.ProductId, Rating = model.Rating, Comment = model.Comment.Trim(),
+            UserId = userId,
+            UserName = string.IsNullOrWhiteSpace(fullName) ? "Khách hàng" : fullName
         });
         await _db.SaveChangesAsync();
         TempData["Success"] = "Cảm ơn bạn đã đánh giá sản phẩm.";
@@ -102,27 +106,52 @@ public class CartController : Controller
         IProductService products, IVnPayService vnPay)
     { _db = db; _cart = cart; _orders = orders; _products = products; _vnPay = vnPay; }
 
-    // Làm mới quà tặng kèm theo cấu hình hiện tại để giỏ và trang thanh toán
-    // hiển thị đúng kể cả khi quản trị vừa gán hoặc bỏ quà.
-    private async Task RefreshGiftsAsync(List<CartItem> items)
+    // Làm mới giỏ theo dữ liệu hiện tại: giá, tên, ảnh, quà tặng kèm và thành
+    // phần combo. Nhờ vậy giỏ và trang thanh toán không hiển thị giá cũ khi
+    // quản trị vừa sửa giá, gán hoặc bỏ quà. Kết quả ghi lại vào phiên.
+    private async Task RefreshCartAsync(List<CartItem> items)
     {
         var looseIds = items.Where(i => !i.IsCombo).Select(i => i.ProductId).Distinct().ToList();
-        if (looseIds.Count == 0) return;
-        var products = await _db.Products.Include(p => p.GiftProduct)
-            .Where(p => looseIds.Contains(p.Id)).ToListAsync();
-        foreach (var item in items.Where(i => !i.IsCombo))
+        if (looseIds.Count > 0)
         {
-            var product = products.FirstOrDefault(p => p.Id == item.ProductId);
-            item.GiftProductId = product?.GiftProduct is { IsActive: true } ? product.GiftProductId : null;
-            item.GiftName = item.GiftProductId is null ? null : product!.GiftProduct!.Name;
+            var products = await _db.Products.Include(p => p.GiftProduct)
+                .Where(p => looseIds.Contains(p.Id)).ToListAsync();
+            foreach (var item in items.Where(i => !i.IsCombo))
+            {
+                var product = products.FirstOrDefault(p => p.Id == item.ProductId);
+                if (product is null) continue;
+                item.Name = product.Name; item.Slug = product.Slug;
+                item.ImageUrl = product.ImageUrl; item.UnitPrice = product.EffectivePrice;
+                item.GiftProductId = product.GiftProduct is { IsActive: true } ? product.GiftProductId : null;
+                item.GiftName = item.GiftProductId is null ? null : product.GiftProduct!.Name;
+            }
         }
+        var comboIds = items.Where(i => i.IsCombo).Select(i => i.ComboId!.Value).Distinct().ToList();
+        if (comboIds.Count > 0)
+        {
+            var combos = await _db.Combos.Include(c => c.Items).ThenInclude(i => i.Product)
+                .Where(c => comboIds.Contains(c.Id)).ToListAsync();
+            foreach (var item in items.Where(i => i.IsCombo))
+            {
+                var combo = combos.FirstOrDefault(c => c.Id == item.ComboId);
+                if (combo is null) continue;
+                item.Name = combo.Name; item.Slug = combo.Slug;
+                item.ImageUrl = combo.ImageUrl; item.UnitPrice = combo.Price;
+                item.Components = combo.Items.Select(i => new CartComponent
+                {
+                    ProductId = i.ProductId, Name = i.Product?.Name ?? "",
+                    QuantityPerCombo = i.Quantity
+                }).ToList();
+            }
+        }
+        _cart.SaveItems(items);
     }
 
     [Route("gio-hang")]
     public async Task<IActionResult> Index()
     {
         var items = _cart.GetItems();
-        await RefreshGiftsAsync(items);
+        await RefreshCartAsync(items);
         var seedIds = CartStockCalculator.RequiredUnits(items).Keys.ToList();
         var vm = new CartViewModel
         {
@@ -180,13 +209,46 @@ public class CartController : Controller
         return Json(new { message = $"Đã thêm {combo.Name} vào giỏ hàng.", cartCount = _cart.Count, subtotal = _cart.Subtotal });
     }
 
+    // Sửa số lượng trong giỏ: chặn vượt tồn kho (đã gồm quà tặng kèm và thành
+    // phần combo, trừ phần các dòng khác trong giỏ đang giữ) ngay tại giỏ,
+    // không để khách tới bước thanh toán mới biết không đủ hàng.
     [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult Update(int productId, int quantity, string? lineKey = null)
+    public async Task<IActionResult> Update(int productId, int quantity, string? lineKey = null)
     {
         var key = string.IsNullOrWhiteSpace(lineKey) ? $"p{productId}" : lineKey;
+        var items = _cart.GetItems();
+        var line = items.FirstOrDefault(i => i.LineKey == key);
+        if (line is null)
+            return Json(new { cartCount = _cart.Count, subtotal = _cart.Subtotal, lineTotal = 0, quantity = 0 });
+        string? message = null;
+        if (quantity > 0)
+        {
+            await RefreshCartAsync(items);
+            var otherRequired = CartStockCalculator.RequiredUnits(items.Where(i => i.LineKey != key));
+            var productIds = CartStockCalculator.RequiredUnits(new[] { line }).Keys.ToList();
+            var stocks = await _db.Products.Where(p => productIds.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id, p => p.Stock);
+            int Available(int pid) => Math.Max(0, stocks.GetValueOrDefault(pid) - otherRequired.GetValueOrDefault(pid));
+            var maxQuantity = line.IsCombo
+                ? (line.Components.Count == 0 ? 0
+                    : line.Components.Min(c => c.QuantityPerCombo <= 0 ? 0 : Available(c.ProductId) / c.QuantityPerCombo))
+                : Math.Min(Available(line.ProductId),
+                    line.GiftProductId is > 0 ? Available(line.GiftProductId.Value) : int.MaxValue);
+            if (quantity > maxQuantity)
+            {
+                quantity = maxQuantity;
+                message = maxQuantity <= 0
+                    ? "Sản phẩm đã hết hàng nên dòng này đã bị gỡ khỏi giỏ."
+                    : $"Tồn kho chỉ đủ cho tối đa {maxQuantity} chiếc (đã gồm quà tặng kèm nếu có), số lượng đã được điều chỉnh.";
+            }
+        }
         _cart.UpdateLine(key, quantity);
         var item = _cart.GetItems().FirstOrDefault(i => i.LineKey == key);
-        return Json(new { cartCount = _cart.Count, subtotal = _cart.Subtotal, lineTotal = item?.LineTotal ?? 0 });
+        return Json(new
+        {
+            cartCount = _cart.Count, subtotal = _cart.Subtotal,
+            lineTotal = item?.LineTotal ?? 0, quantity = item?.Quantity ?? 0, message
+        });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -201,7 +263,7 @@ public class CartController : Controller
     {
         var items = _cart.GetItems();
         if (items.Count == 0) { TempData["Error"] = "Giỏ hàng đang trống."; return RedirectToAction(nameof(Index)); }
-        await RefreshGiftsAsync(items);
+        await RefreshCartAsync(items);
         ViewBag.VnPayDemoMode = _vnPay.IsDemoMode;
         return View(new CheckoutViewModel { Items = items, Subtotal = _cart.Subtotal, Email = User.Identity?.Name ?? "" });
     }
@@ -211,7 +273,7 @@ public class CartController : Controller
     {
         model.Items = _cart.GetItems();
         model.Subtotal = _cart.Subtotal;
-        await RefreshGiftsAsync(model.Items);
+        await RefreshCartAsync(model.Items);
         ViewBag.VnPayDemoMode = _vnPay.IsDemoMode;
         if (!new[] { "COD", "VietQR", "VNPay" }.Contains(model.PaymentMethod))
             model.PaymentMethod = "COD";
@@ -313,14 +375,15 @@ public class ContactController : Controller
         _db.ContactMessages.Add(new ContactMessage
         { Name = model.Name, Email = model.Email, Phone = model.Phone, Message = model.Message });
         await _db.SaveChangesAsync();
-        TempData["Success"] = "Đã gửi liên hệ. NexTech Store sẽ phản hồi sớm nhất có thể.";
+        TempData["Success"] = "Đã gửi liên hệ. Hutech Store sẽ phản hồi sớm nhất có thể.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Subscribe(string email)
     {
-        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+        if (string.IsNullOrWhiteSpace(email) || email.Trim().Length > 150
+            || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email.Trim()))
             return BadRequest(new { message = "Email chưa đúng định dạng." });
         email = email.Trim().ToLowerInvariant();
         if (!await _db.NewsletterSubscribers.AnyAsync(n => n.Email == email))

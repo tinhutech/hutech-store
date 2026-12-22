@@ -20,12 +20,12 @@
         {
             <tr>
                 <td><strong>@order.Code</strong></td>
-                <td>@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@order.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm")</td>
                 <td>@order.CustomerName<br /><span class="text-muted small">@order.Phone</span></td>
                 <td>@order.Details.Sum(d => d.Quantity) sản phẩm</td>
                 <td>@order.Total.ToString("N0")đ</td>
                 <td>@order.PaymentMethod<br /><span class="small">@order.PaymentStatusText</span></td>
-                <td><span class="badge bg-primary">@order.Status</span></td>
+                <td><span class="badge bg-primary">@order.StatusText</span></td>
                 <td><a class="btn btn-outline-primary btn-sm" href="/Admin/Orders/Details/@order.Id">Chi tiết</a></td>
             </tr>
         }

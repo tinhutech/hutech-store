@@ -38,10 +38,10 @@
             <p class="mb-1">@Model.Email · @Model.Phone</p>
             <p class="mb-1">@Model.Address</p>
             <p class="mb-1">Thanh toán: @Model.PaymentMethod — <strong>@Model.PaymentStatusText</strong></p>
-            @if (Model.PaidAt is not null) { <p class="mb-1">Thời điểm thanh toán: @Model.PaidAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p> }
+            @if (Model.PaidAt is not null) { <p class="mb-1">Thời điểm thanh toán: @Model.PaidAt.Value.AddHours(7).ToString("dd/MM/yyyy HH:mm")</p> }
             @if (!string.IsNullOrEmpty(Model.PaymentTransactionNo)) { <p class="mb-1">Mã giao dịch VNPay: @Model.PaymentTransactionNo@(string.IsNullOrEmpty(Model.PaymentBankCode) ? "" : $" · Ngân hàng {Model.PaymentBankCode}")</p> }
             @if (!string.IsNullOrEmpty(Model.PaymentTxnRef)) { <p class="mb-1 small text-muted">Mã tham chiếu giao dịch: @Model.PaymentTxnRef</p> }
-            <p class="mb-3">Ngày đặt: @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+            <p class="mb-3">Ngày đặt: @Model.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm")</p>
             @if (!string.IsNullOrEmpty(Model.Note)) { <p>Ghi chú: @Model.Note</p> }
             <h2 class="h6 fw-bold mt-4">Cập nhật trạng thái</h2>
             <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">

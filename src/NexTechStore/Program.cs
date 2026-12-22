@@ -6,6 +6,12 @@ using NexTechStore.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Định dạng số tiền và ngày tháng theo tiếng Việt (9.490.000đ) trên mọi máy chủ,
+// không phụ thuộc ngôn ngữ hệ điều hành của máy chạy demo.
+var viCulture = new System.Globalization.CultureInfo("vi-VN");
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = viCulture;
+System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = viCulture;
+
 // Cơ sở dữ liệu: mặc định SQLite để chạy demo ngay; đổi Database:Provider
 // thành SqlServer trong appsettings.json để dùng SQL Server LocalDB.
 var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
@@ -58,7 +64,10 @@ builder.Services.AddSession(options =>
 builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(options =>
     options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(
         System.Text.Unicode.UnicodeRanges.All));
-builder.Services.AddControllersWithViews();
+// Trường chuỗi để trống trong form quản trị (mô tả, đường dẫn ảnh khi tải file
+// lên) không bị coi là lỗi bắt buộc; controller tự chuẩn hóa về chuỗi rỗng.
+builder.Services.AddControllersWithViews(options =>
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -67,7 +76,7 @@ builder.Services.AddSwaggerGen(options =>
         api.RelativePath is not null && api.RelativePath.StartsWith("api/", StringComparison.OrdinalIgnoreCase));
     options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
-        Title = "NexTech Store API",
+        Title = "Hutech Store API",
         Version = "v1",
         Description = "RESTful API phục vụ Ajax: gợi ý tìm kiếm, tải thêm sản phẩm, giỏ hàng và voucher."
     });
@@ -84,7 +93,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 app.UseSwagger();
-app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "NexTech Store API v1"));
+app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Hutech Store API v1"));
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
@@ -98,7 +107,9 @@ app.Use(async (context, next) =>
     await next();
     if (context.Request.Method == "GET" && context.Response.StatusCode == 200
         && context.Response.ContentType?.Contains("text/html") == true
-        && !context.Request.Path.StartsWithSegments("/Admin"))
+        && !context.Request.Path.StartsWithSegments("/Admin")
+        && !context.Request.Path.StartsWithSegments("/swagger")
+        && !context.Request.Path.StartsWithSegments("/api"))
     {
         try
         {

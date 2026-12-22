@@ -20,7 +20,7 @@ public class ProductsApiController : ControllerBase
         var term = q.Trim().ToLower();
         var items = await _db.Products.Where(p => p.IsActive && p.Name.ToLower().Contains(term))
             .OrderBy(p => p.Name).Take(8)
-            .Select(p => new { p.Id, p.Name, p.Slug, price = p.SalePrice ?? p.Price, p.ImageUrl })
+            .Select(p => new { p.Id, p.Name, p.Slug, price = p.SalePrice != null && p.SalePrice > 0 && p.SalePrice < p.Price ? p.SalePrice.Value : p.Price, p.ImageUrl })
             .ToListAsync();
         return Ok(items);
     }
@@ -36,7 +36,7 @@ public class ProductsApiController : ControllerBase
             .Select(p => new
             {
                 p.Id, p.Name, p.Slug, p.ImageUrl, p.Price, p.SalePrice,
-                effectivePrice = p.SalePrice ?? p.Price, p.Stock,
+                effectivePrice = p.SalePrice != null && p.SalePrice > 0 && p.SalePrice < p.Price ? p.SalePrice.Value : p.Price, p.Stock,
                 brand = p.Brand!.Name, category = p.Category!.Name
             }).ToListAsync();
         return Ok(new { items, page, pageSize, total, hasMore = page * pageSize < total });

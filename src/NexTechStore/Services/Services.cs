@@ -102,13 +102,14 @@ public interface ICartService
     void UpdateLine(string lineKey, int quantity);
     void RemoveLine(string lineKey);
     void Clear();
+    void SaveItems(List<CartItem> items);
     int Count { get; }
     decimal Subtotal { get; }
 }
 
 public class CartService : ICartService
 {
-    private const string Key = "NexTechCart";
+    private const string Key = "HutechStoreCart";
     private readonly IHttpContextAccessor _http;
     public CartService(IHttpContextAccessor http) => _http = http;
     private ISession Session => _http.HttpContext!.Session;
@@ -175,6 +176,8 @@ public class CartService : ICartService
         Save(items);
     }
     public void Clear() => Session.Remove(Key);
+    // Ghi lại giỏ sau khi máy chủ làm mới giá, quà tặng và thành phần combo.
+    public void SaveItems(List<CartItem> items) => Save(items);
     public int Count => GetItems().Sum(i => i.Quantity);
     public decimal Subtotal => PricingCalculator.Subtotal(GetItems());
 }
@@ -212,12 +215,16 @@ public class ProductService : IProductService
             q = q.Where(p => ids.Contains(p.CategoryId));
         }
         if (brandId is > 0) q = q.Where(p => p.BrandId == brandId);
-        if (minPrice is > 0) q = q.Where(p => (p.SalePrice ?? p.Price) >= minPrice);
-        if (maxPrice is > 0) q = q.Where(p => (p.SalePrice ?? p.Price) <= maxPrice);
+        // Giá hiệu lực phải khớp Product.EffectivePrice: giá khuyến mãi chỉ
+        // áp dụng khi lớn hơn 0 và nhỏ hơn giá gốc, tránh lọc/sắp xếp sai giá.
+        if (minPrice is > 0) q = q.Where(p =>
+            (p.SalePrice != null && p.SalePrice > 0 && p.SalePrice < p.Price ? p.SalePrice.Value : p.Price) >= minPrice);
+        if (maxPrice is > 0) q = q.Where(p =>
+            (p.SalePrice != null && p.SalePrice > 0 && p.SalePrice < p.Price ? p.SalePrice.Value : p.Price) <= maxPrice);
         q = sort switch
         {
-            "price-asc" => q.OrderBy(p => p.SalePrice ?? p.Price),
-            "price-desc" => q.OrderByDescending(p => p.SalePrice ?? p.Price),
+            "price-asc" => q.OrderBy(p => p.SalePrice != null && p.SalePrice > 0 && p.SalePrice < p.Price ? p.SalePrice.Value : p.Price),
+            "price-desc" => q.OrderByDescending(p => p.SalePrice != null && p.SalePrice > 0 && p.SalePrice < p.Price ? p.SalePrice.Value : p.Price),
             "name" => q.OrderBy(p => p.Name),
             _ => q.OrderByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt)
         };
@@ -412,9 +419,14 @@ public class OrderService : IOrderService
         if (!string.IsNullOrWhiteSpace(request.VoucherCode))
             voucher = await _db.Vouchers.FirstOrDefaultAsync(v => v.Code == request.VoucherCode.Trim().ToUpper());
         var discount = PricingCalculator.Discount(voucher, subtotal, DateTime.UtcNow);
+        // Khách nhập mã mà mã không dùng được thì báo rõ, không âm thầm bỏ giảm giá.
+        if (!string.IsNullOrWhiteSpace(request.VoucherCode) && discount <= 0)
+            return (null, "Mã giảm giá không hợp lệ hoặc chưa đủ điều kiện áp dụng. Vui lòng kiểm tra lại mã hoặc xóa mã để đặt hàng.");
+        if (items.Any(i => i.Quantity <= 0))
+            return (null, "Số lượng trong giỏ hàng chưa hợp lệ.");
         var order = new Order
         {
-            Code = "NT" + DateTime.UtcNow.ToString("yyMMddHHmmss") + Random.Shared.Next(1000, 10000),
+            Code = "HT" + DateTime.UtcNow.ToString("yyMMddHHmmss") + Random.Shared.Next(1000, 10000),
             UserId = userId, CustomerName = request.CustomerName, Email = request.Email,
             Phone = request.Phone, Address = request.Address, Note = request.Note,
             Subtotal = subtotal, DiscountAmount = discount,
@@ -455,7 +467,7 @@ public class OrderService : IOrderService
         if (discount > 0 && voucher is not null) voucher.UsedCount++;
         _db.Orders.Add(order);
         await _db.SaveChangesAsync();
-        await _email.LogAsync(order.Email, $"NexTech Store xác nhận đơn {order.Code}",
+        await _email.LogAsync(order.Email, "Hutech Store xác nhận đơn " + order.Code,
             $"Cảm ơn {order.CustomerName}. Đơn {order.Code} tổng {order.Total:N0} đồng, thanh toán {order.PaymentMethod}.");
         return (order, null);
     }

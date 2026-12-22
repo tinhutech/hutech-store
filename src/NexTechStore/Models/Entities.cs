@@ -154,6 +154,15 @@ public class Order
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public List<OrderDetail> Details { get; set; } = new();
+    [NotMapped] public string StatusText => Status switch
+    {
+        OrderStatus.Pending => "Chờ xác nhận",
+        OrderStatus.Processing => "Đang xử lý",
+        OrderStatus.Shipping => "Đang giao hàng",
+        OrderStatus.Completed => "Hoàn thành",
+        OrderStatus.Cancelled => "Đã hủy",
+        _ => "Không xác định"
+    };
     [NotMapped] public string PaymentStatusText => PaymentStatus switch
     {
         PaymentStatus.Paid => "Đã thanh toán",
