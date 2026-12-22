@@ -285,7 +285,8 @@ h1,h2,h3{letter-spacing:-.01em}
 .site-footer a{display:block; color:#C4D3EE; margin-bottom:.5rem; font-size:.95rem}
 .site-footer a:hover{color:#fff}
 .site-footer .brand{display:inline-flex; margin-bottom:0}
-.site-footer .form-control{border:0; border-radius:2px}
+.site-footer .form-control{border:0; border-radius:2px; min-width:0}
+.site-footer .d-flex{flex-wrap:wrap}
 .footer-bottom{
   display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
   border-top:1px solid #2A4A8A; margin-top:2.2rem; padding:1.05rem 0 1.25rem;

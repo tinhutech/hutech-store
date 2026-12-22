@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title Hutech Store - Do an Lap trinh web
+title Hutech Store - Thuc hanh thiet ke Web
 
 if not exist "src\NexTechStore\NexTechStore.csproj" (
     echo [LOI] Khong tim thay project.
@@ -37,13 +37,22 @@ if errorlevel 1 (
     )
 )
 
+netstat -ano | findstr /r /c:":5000 .*LISTENING" >nul
+if not errorlevel 1 (
+    echo [LOI] Cong 5000 dang duoc chuong trinh khac su dung.
+    echo Hay tat chuong trinh do roi chay lai file nay.
+    echo Neu Hutech Store da chay san, mo trinh duyet vao http://localhost:5000
+    pause
+    exit /b 1
+)
+
 echo Dang khoi dong Hutech Store...
 echo Lan chay dau tien can tai goi va bien dich, co the mat vai phut.
 echo Trinh duyet se tu mo http://localhost:5000 khi web san sang.
 echo Muon dung web: bam Ctrl+C trong cua so nay.
 echo.
 
-start "" /min powershell -NoProfile -WindowStyle Hidden -Command "for ($i = 0; $i -lt 90; $i++) { try { Invoke-WebRequest -UseBasicParsing 'http://localhost:5000' -TimeoutSec 2 | Out-Null; Start-Process 'http://localhost:5000'; break } catch { Start-Sleep -Seconds 2 } }"
+start "" /min powershell -NoProfile -WindowStyle Hidden -Command "for ($i = 0; $i -lt 300; $i++) { try { Invoke-WebRequest -UseBasicParsing 'http://localhost:5000' -TimeoutSec 2 | Out-Null; Start-Process 'http://localhost:5000'; break } catch { Start-Sleep -Seconds 2 } }"
 
 dotnet run --project src\NexTechStore --urls http://localhost:5000
 

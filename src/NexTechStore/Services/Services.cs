@@ -97,8 +97,6 @@ public interface ICartService
     List<CartItem> GetItems();
     void Add(Product product, int quantity);
     void AddCombo(Combo combo, int quantity);
-    void Update(int productId, int quantity);
-    void Remove(int productId);
     void UpdateLine(string lineKey, int quantity);
     void RemoveLine(string lineKey);
     void Clear();
@@ -159,8 +157,6 @@ public class CartService : ICartService
         else found.Quantity += Math.Max(1, quantity);
         Save(items);
     }
-    public void Update(int productId, int quantity) => UpdateLine($"p{productId}", quantity);
-    public void Remove(int productId) => RemoveLine($"p{productId}");
     public void UpdateLine(string lineKey, int quantity)
     {
         var items = GetItems();
@@ -462,11 +458,30 @@ public class OrderService : IOrderService
                 return lines;
             }).ToList()
         };
+        // Trừ kho và lượt voucher bằng cập nhật có điều kiện trong một giao dịch:
+        // hai khách đặt đồng thời không thể cùng lấy chiếc cuối cùng hay lượt mã cuối.
+        await using var transaction = await _db.Database.BeginTransactionAsync();
         foreach (var (productId, units) in required)
+        {
+            var changed = await _db.Products
+                .Where(p => p.Id == productId && p.Stock >= units)
+                .ExecuteUpdateAsync(set => set.SetProperty(p => p.Stock, p => p.Stock - units));
+            if (changed == 0)
+                return (null, "Một sản phẩm trong giỏ vừa hết hàng. Vui lòng kiểm tra lại giỏ hàng.");
             products.First(p => p.Id == productId).Stock -= units;
-        if (discount > 0 && voucher is not null) voucher.UsedCount++;
+        }
+        if (discount > 0 && voucher is not null)
+        {
+            var changed = await _db.Vouchers
+                .Where(v => v.Id == voucher.Id && v.UsedCount < v.UsageLimit)
+                .ExecuteUpdateAsync(set => set.SetProperty(v => v.UsedCount, v => v.UsedCount + 1));
+            if (changed == 0)
+                return (null, "Mã giảm giá vừa hết lượt sử dụng. Vui lòng xóa mã hoặc chọn mã khác.");
+            voucher.UsedCount++;
+        }
         _db.Orders.Add(order);
         await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
         await _email.LogAsync(order.Email, "Hutech Store xác nhận đơn " + order.Code,
             $"Cảm ơn {order.CustomerName}. Đơn {order.Code} tổng {order.Total:N0} đồng, thanh toán {order.PaymentMethod}.");
         return (order, null);

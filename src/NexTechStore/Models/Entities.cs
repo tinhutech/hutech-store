@@ -185,7 +185,6 @@ public class OrderDetail
     // Dòng quà tặng kèm: UnitPrice = 0, vẫn trừ tồn kho khi đặt và hoàn khi hủy đơn.
     public bool IsGift { get; set; }
     public List<OrderDetailComponent> Components { get; set; } = new();
-    [NotMapped] public bool IsCombo => ComboId is not null;
 }
 
 // Thành phần của một dòng combo trong đơn, chụp lại tại thời điểm đặt hàng.

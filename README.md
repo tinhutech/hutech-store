@@ -2,7 +2,7 @@
 
 # 🛒 HUTECH STORE
 
-**Website bán điện thoại, laptop và phụ kiện, xây dựng bằng ASP.NET Core MVC cho đồ án môn Lập trình web.**
+**Website bán điện thoại, laptop và phụ kiện, xây dựng bằng ASP.NET Core MVC cho đồ án môn Thực hành thiết kế Web.**
 
 ![Status](https://img.shields.io/badge/tr%E1%BA%A1ng%20th%C3%A1i-ho%C3%A0n%20th%C3%A0nh-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
@@ -13,7 +13,7 @@
 
 </div>
 
-
+> **Đề tài:** Thiết kế website bán hàng thiết bị công nghệ · **Đồ án môn:** Thực hành thiết kế Web · **Giảng viên:** [chưa điền] · **Lớp:** [chưa điền] · **Học kỳ:** [chưa điền]
 
 Sản phẩm, giá và đơn hàng là dữ liệu mẫu nạp sẵn để chạy thử. Ảnh sản phẩm lấy từ Pexels và Wikimedia Commons. Một số ảnh chỉ cùng loại, chưa đúng model. Nguồn từng ảnh ghi trong [CREDITS.md](CREDITS.md). Chữ HUTECH STORE trên giao diện được dựng riêng cho đồ án.
 
@@ -65,6 +65,7 @@ Hutech Store là website bán hàng có đủ hai phía. Khách xem sản phẩm
 | Tài khoản khách hàng | Đăng ký, đăng nhập, quên mật khẩu, sửa thông tin, xem lịch sử đơn | ✅ |
 | Đánh giá sản phẩm | Đăng nhập rồi chấm sao, viết nhận xét. Gửi xong, đánh giá hiện luôn | ✅ |
 | Kiểm duyệt bình luận | Chưa làm. Đánh giá không qua bước duyệt | ⛔ |
+| Chat trực tuyến trong website | Chưa làm. Khách gửi tin qua biểu mẫu liên hệ; nút Facebook/Zalo chỉ để chia sẻ trang | ⛔ |
 | Bài viết, liên hệ, bản đồ | Góc công nghệ, giới thiệu, chính sách, form liên hệ, bản đồ Google Maps, đăng ký nhận email khuyến mãi, chia sẻ Facebook/Zalo, sitemap.xml | ✅ |
 | Quản trị dữ liệu | Trang tổng quan có số liệu và biểu đồ doanh thu 7 ngày. Thêm, sửa, xóa danh mục, thương hiệu, sản phẩm, banner, bài viết, voucher, combo. Tải ảnh lên được, chỉ nhận JPG/PNG/WebP tối đa 3 MB | ✅ |
 | Quản trị đơn hàng và người dùng | Tìm và lọc đơn, xem chi tiết, đổi trạng thái, hủy đơn trả lại kho. Quản trị viên khóa tài khoản và cấp lại mật khẩu tạm được | ✅ |
@@ -78,12 +79,12 @@ Hutech Store là website bán hàng có đủ hai phía. Khách xem sản phẩm
 
 | Phần | Công nghệ | Lý do chọn |
 |---|---|---|
-| Giao diện | Razor View, Layout, Partial View, View Component, Bootstrap 5.3, CSS tự viết tông navy/đỏ/trắng | Bám nội dung chương trình môn học |
-| Tương tác | jQuery và Ajax | Bám phần jQuery/Ajax trong chương trình |
+| Giao diện | Razor View, Layout, Partial View, View Component, Bootstrap 5.3.3, CSS tự viết tông navy/đỏ/trắng | Bám nội dung chương trình môn học |
+| Tương tác | jQuery 3.7.1 và Ajax | Bám phần jQuery/Ajax trong chương trình |
 | Xử lý | ASP.NET Core MVC trên .NET 10, Dependency Injection | Tách nghiệp vụ ra khỏi controller, dễ sửa |
-| Dữ liệu | Entity Framework Core Code First, LINQ, Migrations. Mặc định SQLite, đổi sang SQL Server bằng cấu hình | Chạy thử ngay, không cần cài SQL Server |
-| Tài khoản | ASP.NET Core Identity, 3 vai trò Admin/Staff/Customer | Có sẵn đăng nhập và phân quyền |
-| API | RESTful API cho Ajax, kèm Swagger | Bám bài API trong chương trình |
+| Dữ liệu | Entity Framework Core 10 Code First, LINQ, Migrations. Mặc định SQLite, đổi sang SQL Server bằng cấu hình | Chạy thử ngay, không cần cài SQL Server |
+| Tài khoản | ASP.NET Core Identity trên .NET 10, 3 vai trò Admin/Staff/Customer | Có sẵn đăng nhập và phân quyền |
+| API | RESTful API cho Ajax, kèm Swagger (Swashbuckle 10.3.1) | Bám bài API trong chương trình |
 | Kiểm thử | xUnit, 26 test | Chạy lại nhanh sau mỗi lần sửa code |
 
 ```mermaid
@@ -125,7 +126,7 @@ Migration có 4 bản: `InitialCreate`, `ComboOrderComponents`, `FinalPaymentAnd
 
 ## ⚙️ Cài đặt
 
-**Yêu cầu:** .NET 10 SDK. Không cần Visual Studio. Không cần SQL Server. Trên Windows, file chạy nhanh tự cài SDK bằng winget nếu máy chưa có.
+**Yêu cầu:** .NET 10 SDK. Không cần Visual Studio. Không cần SQL Server. Trên Windows, file chạy nhanh tự cài SDK bằng winget nếu máy chưa có. Lần chạy đầu cần có mạng để tải SDK (nếu máy chưa có) và các gói thư viện. Tải xong, các lần chạy sau dùng gói đã lưu trên máy.
 
 Chạy trên Windows, cách dễ nhất:
 
@@ -134,7 +135,13 @@ Chạy trên Windows, cách dễ nhất:
 3. Chờ một chút, trình duyệt tự mở `http://localhost:5000`. Lần đầu hơi lâu vì phải tải gói, biên dịch và tạo database.
 4. Muốn tắt web thì bấm Ctrl+C trong cửa sổ đen.
 
-Chạy bằng dòng lệnh:
+Chạy bằng dòng lệnh từ gói mã nguồn đã giải nén: mở terminal trong thư mục gốc của mã nguồn, nơi có file `NexTechStore.sln`, rồi chạy:
+
+```bash
+dotnet run --project src/NexTechStore --urls http://localhost:5000
+```
+
+Hoặc lấy mã nguồn từ GitHub:
 
 ```bash
 git clone https://github.com/tinhutech/hutech-store.git
@@ -144,11 +151,14 @@ dotnet run --project src/NexTechStore --urls http://localhost:5000
 
 Mở `http://localhost:5000`. Trang API ở `/swagger`. Chạy test bằng `dotnet test`.
 
-**Máy đã chạy bản cũ, muốn nạp lại dữ liệu mẫu:** dữ liệu mẫu chỉ nạp khi database chưa có sản phẩm nào. Chạy bản mới trên database cũ thì dữ liệu cũ vẫn còn. Muốn làm lại từ đầu thì tắt web, xóa file `nextechstore.db` trong `src/NexTechStore` rồi chạy lại.
+**Cổng 5000 đang bận:** tắt chương trình đang dùng cổng này rồi chạy lại. Cách khác là đổi cổng trong lệnh chạy, ví dụ `--urls http://localhost:5001`, rồi mở `http://localhost:5001`. File chạy nhanh trên Windows cũng báo rõ khi cổng 5000 đang bận.
 
-**Đổi sang SQL Server:** mở `src/NexTechStore/appsettings.json`, đổi `"Database": { "Provider": "SqlServer" }`. Chuỗi kết nối nằm ở `ConnectionStrings:SqlServer` trong cùng file. Đổi xong, dữ liệu mẫu tạo lại trên database mới. Muốn có migration riêng cho SQL Server thì chạy:
+**Máy đã chạy bản cũ, muốn nạp lại dữ liệu mẫu:** dữ liệu mẫu chỉ nạp khi database chưa có sản phẩm nào. Chạy bản mới trên database cũ thì dữ liệu cũ vẫn còn. Muốn làm lại từ đầu thì tắt web, xóa file `nextechstore.db` trong `src/NexTechStore` rồi chạy lại. Nếu còn hai file `nextechstore.db-wal` và `nextechstore.db-shm` thì xóa luôn cả hai file đó.
+
+**Đổi sang SQL Server:** cách này cần máy đã có SQL Server LocalDB hoặc SQL Server. Mở `src/NexTechStore/appsettings.json`, đổi `"Database": { "Provider": "SqlServer" }`. Chuỗi kết nối nằm ở `ConnectionStrings:SqlServer` trong cùng file, mặc định trỏ tới `(localdb)\MSSQLLocalDB`. Máy dùng tên máy chủ khác thì sửa chuỗi kết nối cho đúng. Chạy lần đầu, website tự tạo bảng và nạp dữ liệu mẫu trên database mới. Muốn có migration riêng cho SQL Server thì cài công cụ EF Core trước, rồi mới tạo migration:
 
 ```powershell
+dotnet tool install --global dotnet-ef
 dotnet ef migrations add InitialCreateSqlServer --project src/NexTechStore --output-dir Data/MigrationsSqlServer
 ```
 
@@ -162,7 +172,7 @@ dotnet ef migrations add InitialCreateSqlServer --project src/NexTechStore --out
 dotnet publish src/NexTechStore -c Release -o publish
 ```
 
-Vào thư mục `publish`, chạy `dotnet NexTechStore.dll`. Cấu hình chuỗi kết nối và VNPay qua biến môi trường.
+Vào thư mục `publish`, chạy `dotnet NexTechStore.dll --urls http://localhost:5000` rồi mở `http://localhost:5000`. Database SQLite được tạo ngay trong thư mục `publish`. Cấu hình chuỗi kết nối và VNPay qua biến môi trường.
 
 ## 📖 Hướng dẫn sử dụng
 
@@ -323,6 +333,7 @@ dotnet test
 | Đặt hàng chọn VNPay, nhập mã WELCOME10 | Tạo đơn rồi chuyển sang trang mô phỏng | Đạt |
 | Quản trị tạo danh mục, tải ảnh lên, rồi xóa danh mục | Ảnh lưu vào thư mục uploads. Xóa danh mục thì ảnh cũng bị xóa theo | Đạt |
 | Xem web ở 1440px, 820px, 390px | Không tràn ngang, ảnh không méo | Đạt, xem 20 ảnh chụp ở trên |
+| Kiểm tra trên website đang chạy | Luồng mua hàng, quản trị và phân quyền chạy đúng | Đạt 98 lượt kiểm tra; cài sạch ở thư mục trống, trang chủ mở được sau khoảng 35 giây trên máy kiểm tra |
 
 Kết quả trên đến từ test tự động và kiểm tra trực tiếp trên website chạy thử. Chưa có người dùng thật dùng thử.
 
@@ -352,9 +363,9 @@ Phần chưa làm được ghi rõ tại đây. VNPay chưa nối sandbox thật
 
 ## 👥 Thành viên
 
-| Họ tên | MSSV | Vai trò | Đóng góp |
+| Số thành viên | Thông tin cá nhân | Vai trò | Đóng góp |
 |---|---|---|---|
-| [chưa điền] | [chưa điền] | [chưa điền] | [chưa điền] |
+| 01 thành viên | Không ghi trong README công khai | Thực hiện toàn bộ đồ án | Thiết kế giao diện, xây dựng website, kiểm thử, viết báo cáo và chuẩn bị thuyết trình |
 
 ## 📚 Tham khảo
 
@@ -363,7 +374,8 @@ Phần chưa làm được ghi rõ tại đây. VNPay chưa nối sandbox thật
 - Tài liệu VNPay sandbox 2.1.0: https://sandbox.vnpayment.vn/
 - Giấy phép ảnh Pexels: https://www.pexels.com/license/
 - Wikimedia Commons: https://commons.wikimedia.org/
-- Bootstrap 5.3 và jQuery
+- Bootstrap 5.3.3: https://getbootstrap.com/docs/5.3/
+- jQuery 3.7.1: https://api.jquery.com/
 
 ## 📄 Giấy phép
 

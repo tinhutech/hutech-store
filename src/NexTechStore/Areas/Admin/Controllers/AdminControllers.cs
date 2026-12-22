@@ -451,8 +451,9 @@ public class BannersController : ImageCrudController<Banner>
         entity.Title = entity.Title.Trim();
         entity.LinkUrl = string.IsNullOrWhiteSpace(entity.LinkUrl) ? "/san-pham" : entity.LinkUrl.Trim();
         // Chỉ nhận đường dẫn nội bộ hoặc địa chỉ http/https, chặn javascript: và data:
-        if (!entity.LinkUrl.StartsWith("/") && !entity.LinkUrl.StartsWith("https://")
-            && !entity.LinkUrl.StartsWith("http://"))
+        if (entity.LinkUrl.StartsWith("//")
+            || (!entity.LinkUrl.StartsWith("/") && !entity.LinkUrl.StartsWith("https://")
+            && !entity.LinkUrl.StartsWith("http://")))
             ModelState.AddModelError(nameof(Banner.LinkUrl),
                 "Liên kết banner phải là đường dẫn trong website (bắt đầu bằng /) hoặc địa chỉ http/https.");
         return ModelState.IsValid;
@@ -644,11 +645,19 @@ public class OrdersController : AdminBaseController
                 units[detail.ProductId.Value] = units.GetValueOrDefault(detail.ProductId.Value) + detail.Quantity;
         }
         if (order.Status != OrderStatus.Cancelled && status == OrderStatus.Cancelled)
+        {
             foreach (var (productId, quantity) in units)
             {
                 var product = await Db.Products.FindAsync(productId);
                 if (product is not null) product.Stock += quantity;
             }
+            // Hủy đơn hoàn lại lượt voucher đã dùng cho đơn này.
+            if (!string.IsNullOrEmpty(order.VoucherCode))
+            {
+                var voucher = await Db.Vouchers.FirstOrDefaultAsync(v => v.Code == order.VoucherCode);
+                if (voucher is not null && voucher.UsedCount > 0) voucher.UsedCount--;
+            }
+        }
         if (order.Status == OrderStatus.Cancelled && status != OrderStatus.Cancelled)
         {
             // Mở lại đơn đã hủy phải trừ tồn kho trở lại; không đủ hàng thì giữ
@@ -664,8 +673,21 @@ public class OrdersController : AdminBaseController
                     return RedirectToAction(nameof(Details), new { area = "Admin", id });
                 }
             }
+            // Mở lại đơn dùng lại lượt voucher; mã đã hết lượt thì giữ trạng thái hủy.
+            Voucher? reopenVoucher = null;
+            if (!string.IsNullOrEmpty(order.VoucherCode))
+            {
+                reopenVoucher = await Db.Vouchers.FirstOrDefaultAsync(v => v.Code == order.VoucherCode);
+                if (reopenVoucher is not null && reopenVoucher.UsedCount >= reopenVoucher.UsageLimit)
+                {
+                    TempData["Error"] = $"Không mở lại được đơn {order.Code} vì mã giảm giá "
+                        + $"{order.VoucherCode} đã hết lượt sử dụng. Đơn vẫn ở trạng thái đã hủy.";
+                    return RedirectToAction(nameof(Details), new { area = "Admin", id });
+                }
+            }
             foreach (var (productId, quantity) in units)
                 (await Db.Products.FindAsync(productId))!.Stock -= quantity;
+            if (reopenVoucher is not null) reopenVoucher.UsedCount++;
         }
         var cancellingPaidOrder = order.Status != OrderStatus.Cancelled
             && status == OrderStatus.Cancelled && order.PaymentStatus == PaymentStatus.Paid;
